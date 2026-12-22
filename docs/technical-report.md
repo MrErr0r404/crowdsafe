@@ -66,7 +66,7 @@ See the last table in [results.md](results.md). The combined forecast catches ab
 - **Blueprint wall detection** was optional and is not built.
 - **Live runs** end when the server restarts.
 - **PostgreSQL** has a ready schema but has not been tested.
-- **CI** is written but has not run, because the project is not on GitHub yet.
+- **CI** has passed on Linux with Python 3.12 (GitHub Actions). Performance has only been measured on the one Windows laptop.
 - **Accessibility** was designed for (icons with text, keyboard use, focus, contrast, colour-blind palette) but no WCAG audit or screen-reader test was done. The map itself cannot be explored by keyboard.
 
 ## Future work
