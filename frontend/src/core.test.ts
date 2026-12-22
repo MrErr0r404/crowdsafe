@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { commit, redo, rescale, scaleFrom, snap, start, undo, type P } from "./editor/geometry";
+import { clock, emptyLive, parseFrame, planWith, reduce, sortedAlerts, type Message } from "./live/model";
+import type { Venue } from "./types";
+
+const msg = (type: string, payload: unknown, ms = 1000, seq = 1): Message => ({ type, seq, simTimeMs: ms, payload });
+const plan = (id: string, status: string, extra = {}) => ({ id, kind: "evacuation", version: Number(id.slice(1)), status, assignments: [], activatedMs: null, ...extra });
+
+describe("calibration", () => {
+  it("converts a known pixel distance within 1%", () => {
+    // 300 px apart, drawn at 0.1 m per pixel, really 45 m
+    expect(scaleFrom([0, 0], [18, 24], 0.1, 45)).toBeCloseTo(0.15, 6);
+    expect(() => scaleFrom([1, 1], [1, 1], 0.1, 5)).toThrow();
+    expect(() => scaleFrom([0, 0], [5, 5], 0.1, 0)).toThrow();
+  });
+  it("moves shapes with the blueprint", () => {
+    const v = { metresPerPixel: 0.1, widthM: 100, heightM: 50, zones: [{ polygonM: [[0, 0], [10, 0], [10, 10]] }], obstacles: [], entrances: [], exits: [{ segmentM: [[0, 2], [0, 6]], widthM: 4 }] } as unknown as Venue;
+    const r = rescale(v, 0.2);
+    expect(r.widthM).toBe(200);
+    expect(r.zones[0].polygonM[1]).toEqual([20, 0]);
+    expect(r.exits[0].widthM).toBe(8);
+  });
+});
+
+describe("editing", () => {
+  const square: P[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  it("snaps to corners, then edges, then the grid", () => {
+    expect(snap([9.8, 0.1], [square], 0.5, true)).toEqual([10, 0]);
+    expect(snap([10.2, 4.9], [square], 0.5, true)).toEqual([10, 5]);
+    expect(snap([20.2, 4.9], [square], 0.5, true)).toEqual([20, 5]);
+    expect(snap([9.834, 0.1], [square], 0.5, false)).toEqual([9.83, 0.1]);
+  });
+  it("undoes and redoes", () => {
+    let h = commit(commit(start(1), 2), 3);
+    h = undo(h);
+    expect(h.now).toBe(2);
+    expect(redo(h).now).toBe(3);
+    expect(redo(commit(h, 9)).now).toBe(9);
+    expect(undo(start(1)).now).toBe(1);
+  });
+});
+
+describe("live state", () => {
+  it("parses a binary frame", () => {
+    const b = new ArrayBuffer(16 + 10), v = new DataView(b);
+    v.setUint32(0, 0x43534631);
+    v.setUint32(4, 7, true);
+    v.setUint32(8, 1500, true);
+    v.setUint32(12, 2, true);
+    [100, 200, 300, 400].forEach((x, i) => v.setUint16(16 + i * 2, x, true));
+    v.setUint8(24, 35);
+    v.setUint8(25, 51);
+    const f = parseFrame(b)!;
+    expect([f.simTimeMs, f.n, ...f.xy, ...f.rho]).toEqual([1500, 2, 100, 200, 300, 400, 35, 51]);
+    expect(parseFrame(new ArrayBuffer(4))).toBeNull();
+  });
+  it("a newer proposal replaces an older one but never the active plan", () => {
+    let s = reduce(emptyLive(), msg("plan_active", plan("p1", "active")));
+    s = reduce(s, msg("plan_proposed", plan("p2", "proposed")));
+    s = reduce(s, msg("plan_proposed", plan("p3", "proposed")));
+    expect(planWith(s, "active")?.id).toBe("p1");
+    expect(planWith(s, "proposed")?.id).toBe("p3");
+    expect(s.plans.p2.status).toBe("expired");
+  });
+  it("sorts escalated and open alerts first and hides resolved ones", () => {
+    const a = (id: string, x = {}) => ({ id, level: "red", status: "open", openedMs: 0, escalated: false, ...x });
+    let s = emptyLive();
+    for (const x of [a("1", { status: "acknowledged", level: "critical" }), a("2"), a("3", { level: "critical", escalated: true }), a("4", { status: "resolved" })]) s = reduce(s, msg("alert", x));
+    expect(sortedAlerts(s).map((x) => x.id)).toEqual(["3", "2", "1"]);
+  });
+  it("a snapshot replaces everything, and a reset clears the old run", () => {
+    const snap = { run: { id: "r" }, status: "running", speed: 2, analytics: { metrics: {} }, forecasts: [], alerts: [], incidents: [], plans: [plan("p1", "active", { activatedMs: 500 })], announcements: [], staff: [], corridorM: [], obstacles: [] };
+    let s = reduce(reduce(emptyLive(), msg("alert", { id: "old", status: "open" })), msg("snapshot", snap, 2000, 50));
+    expect(Object.keys(s.alerts)).toEqual([]);
+    expect([s.seq, s.speed, s.timeline.length]).toEqual([50, 2, 1]);
+    s = reduce(s, msg("run_status", { status: "created", speed: 1 }, 0, 51));
+    expect([s.run?.id, Object.keys(s.plans).length, s.timeline.length]).toEqual(["r", 0, 0]);
+  });
+  it("formats run time", () => expect(clock(65_000)).toBe("1:05"));
+});

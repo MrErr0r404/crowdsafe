@@ -1,0 +1,2768 @@
+{
+ "engineVersion": "0.1.0",
+ "bench": {
+  "cpu": "AMD64 Family 25 Model 124 Stepping 0, AuthenticAMD",
+  "cores": 12,
+  "agents": 5000,
+  "stepsPerSec": 126.2,
+  "incidentToPlanMsP95": 208,
+  "sandbox120sSec": 6.7
+ },
+ "compare": {
+  "blocked-exit": {
+   "pairs": [
+    {
+     "seed": 42,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 799.7,
+      "t95Sec": 708.4,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 686312.0,
+      "personSecCritical": 532686.0,
+      "exitUse": {
+       "exit_a": 105,
+       "exit_b": 2321,
+       "exit_c": 1645,
+       "exit_d": 929
+      },
+      "reducedMobilityClearanceSec": 799.4,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 545.5,
+      "t95Sec": 420.8,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 425001.0,
+      "personSecCritical": 313893.0,
+      "exitUse": {
+       "exit_a": 105,
+       "exit_b": 1418,
+       "exit_c": 1591,
+       "exit_d": 1886
+      },
+      "reducedMobilityClearanceSec": 504.6,
+      "replanDelaySec": 19.9
+     }
+    },
+    {
+     "seed": 43,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 857.8,
+      "t95Sec": 772.5,
+      "peakLocalDensity": 8.28,
+      "personSecRed": 769470.0,
+      "personSecCritical": 612487.0,
+      "exitUse": {
+       "exit_a": 104,
+       "exit_b": 2526,
+       "exit_c": 1553,
+       "exit_d": 817
+      },
+      "reducedMobilityClearanceSec": 852.8,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 515.7,
+      "t95Sec": 443.8,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 415010.0,
+      "personSecCritical": 301686.0,
+      "exitUse": {
+       "exit_a": 104,
+       "exit_b": 1489,
+       "exit_c": 1709,
+       "exit_d": 1698
+      },
+      "reducedMobilityClearanceSec": 515.0,
+      "replanDelaySec": 10.9
+     }
+    },
+    {
+     "seed": 44,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 856.5,
+      "t95Sec": 758.3,
+      "peakLocalDensity": 7.93,
+      "personSecRed": 747240.0,
+      "personSecCritical": 590257.0,
+      "exitUse": {
+       "exit_a": 83,
+       "exit_b": 2472,
+       "exit_c": 1594,
+       "exit_d": 851
+      },
+      "reducedMobilityClearanceSec": 855.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 492.4,
+      "t95Sec": 424.6,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 421345.0,
+      "personSecCritical": 308106.0,
+      "exitUse": {
+       "exit_a": 83,
+       "exit_b": 1389,
+       "exit_c": 1623,
+       "exit_d": 1905
+      },
+      "reducedMobilityClearanceSec": 491.5,
+      "replanDelaySec": 10.9
+     }
+    },
+    {
+     "seed": 45,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 829.2,
+      "t95Sec": 740.1,
+      "peakLocalDensity": 8.62,
+      "personSecRed": 745009.0,
+      "personSecCritical": 590634.0,
+      "exitUse": {
+       "exit_a": 82,
+       "exit_b": 2429,
+       "exit_c": 1669,
+       "exit_d": 820
+      },
+      "reducedMobilityClearanceSec": 829.2,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 518.6,
+      "t95Sec": 426.3,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 433013.0,
+      "personSecCritical": 321770.0,
+      "exitUse": {
+       "exit_a": 82,
+       "exit_b": 1462,
+       "exit_c": 1601,
+       "exit_d": 1855
+      },
+      "reducedMobilityClearanceSec": 504.9,
+      "replanDelaySec": 10.9
+     }
+    },
+    {
+     "seed": 46,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 842.6,
+      "t95Sec": 749.5,
+      "peakLocalDensity": 8.74,
+      "personSecRed": 748542.0,
+      "personSecCritical": 593593.0,
+      "exitUse": {
+       "exit_a": 93,
+       "exit_b": 2443,
+       "exit_c": 1626,
+       "exit_d": 838
+      },
+      "reducedMobilityClearanceSec": 842.6,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 506.8,
+      "t95Sec": 426.0,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 438794.0,
+      "personSecCritical": 327071.0,
+      "exitUse": {
+       "exit_a": 93,
+       "exit_b": 1426,
+       "exit_c": 1585,
+       "exit_d": 1896
+      },
+      "reducedMobilityClearanceSec": 506.8,
+      "replanDelaySec": 10.9
+     }
+    },
+    {
+     "seed": 47,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 799.0,
+      "t95Sec": 696.2,
+      "peakLocalDensity": 8.28,
+      "personSecRed": 673451.0,
+      "personSecCritical": 526147.0,
+      "exitUse": {
+       "exit_a": 89,
+       "exit_b": 2286,
+       "exit_c": 1682,
+       "exit_d": 943
+      },
+      "reducedMobilityClearanceSec": 797.7,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 497.1,
+      "t95Sec": 420.1,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 432330.0,
+      "personSecCritical": 325236.0,
+      "exitUse": {
+       "exit_a": 89,
+       "exit_b": 1395,
+       "exit_c": 1656,
+       "exit_d": 1860
+      },
+      "reducedMobilityClearanceSec": 497.1,
+      "replanDelaySec": 10.9
+     }
+    },
+    {
+     "seed": 48,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 820.2,
+      "t95Sec": 721.0,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 695711.0,
+      "personSecCritical": 540668.0,
+      "exitUse": {
+       "exit_a": 91,
+       "exit_b": 2360,
+       "exit_c": 1689,
+       "exit_d": 860
+      },
+      "reducedMobilityClearanceSec": 817.7,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 498.2,
+      "t95Sec": 425.7,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 429603.0,
+      "personSecCritical": 318361.0,
+      "exitUse": {
+       "exit_a": 91,
+       "exit_b": 1397,
+       "exit_c": 1644,
+       "exit_d": 1868
+      },
+      "reducedMobilityClearanceSec": 498.2,
+      "replanDelaySec": 10.9
+     }
+    },
+    {
+     "seed": 49,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 846.0,
+      "t95Sec": 747.5,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 748673.0,
+      "personSecCritical": 591082.0,
+      "exitUse": {
+       "exit_a": 91,
+       "exit_b": 2432,
+       "exit_c": 1653,
+       "exit_d": 824
+      },
+      "reducedMobilityClearanceSec": 843.1,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 576.6,
+      "t95Sec": 435.2,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 425910.0,
+      "personSecCritical": 314481.0,
+      "exitUse": {
+       "exit_a": 91,
+       "exit_b": 1479,
+       "exit_c": 1631,
+       "exit_d": 1799
+      },
+      "reducedMobilityClearanceSec": 520.1,
+      "replanDelaySec": 18.9
+     }
+    },
+    {
+     "seed": 50,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 836.2,
+      "t95Sec": 745.6,
+      "peakLocalDensity": 8.28,
+      "personSecRed": 732570.0,
+      "personSecCritical": 573653.0,
+      "exitUse": {
+       "exit_a": 74,
+       "exit_b": 2432,
+       "exit_c": 1618,
+       "exit_d": 876
+      },
+      "reducedMobilityClearanceSec": 835.9,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 631.2,
+      "t95Sec": 430.2,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 437617.0,
+      "personSecCritical": 325050.0,
+      "exitUse": {
+       "exit_a": 74,
+       "exit_b": 1461,
+       "exit_c": 1637,
+       "exit_d": 1828
+      },
+      "reducedMobilityClearanceSec": 511.5,
+      "replanDelaySec": 10.9
+     }
+    },
+    {
+     "seed": 51,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 817.0,
+      "t95Sec": 720.9,
+      "peakLocalDensity": 7.96,
+      "personSecRed": 709259.0,
+      "personSecCritical": 555816.0,
+      "exitUse": {
+       "exit_a": 81,
+       "exit_b": 2362,
+       "exit_c": 1692,
+       "exit_d": 865
+      },
+      "reducedMobilityClearanceSec": 816.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 496.4,
+      "t95Sec": 426.2,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 423459.0,
+      "personSecCritical": 311946.0,
+      "exitUse": {
+       "exit_a": 81,
+       "exit_b": 1411,
+       "exit_c": 1634,
+       "exit_d": 1874
+      },
+      "reducedMobilityClearanceSec": 495.7,
+      "replanDelaySec": 10.9
+     }
+    }
+   ],
+   "summary": {
+    "metrics": {
+     "evacuationTimeSec": {
+      "baseline": {
+       "median": 832.7,
+       "min": 799.0,
+       "max": 857.8,
+       "n": 10
+      },
+      "optimized": {
+       "median": 511.25,
+       "min": 492.4,
+       "max": 631.2,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "t95Sec": {
+      "baseline": {
+       "median": 742.85,
+       "min": 696.2,
+       "max": 772.5,
+       "n": 10
+      },
+      "optimized": {
+       "median": 426.1,
+       "min": 420.1,
+       "max": 443.8,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "peakLocalDensity": {
+      "baseline": {
+       "median": 8.12,
+       "min": 7.82,
+       "max": 8.74,
+       "n": 10
+      },
+      "optimized": {
+       "median": 7.82,
+       "min": 7.36,
+       "max": 7.82,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 7,
+       "tie": 3
+      }
+     },
+     "personSecRed": {
+      "baseline": {
+       "median": 738789.5,
+       "min": 673451.0,
+       "max": 769470.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 427756.5,
+       "min": 415010.0,
+       "max": 438794.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "personSecCritical": {
+      "baseline": {
+       "median": 581955.0,
+       "min": 526147.0,
+       "max": 612487.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 316421.0,
+       "min": 301686.0,
+       "max": 327071.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "reducedMobilityClearanceSec": {
+      "baseline": {
+       "median": 832.55,
+       "min": 797.7,
+       "max": 855.3,
+       "n": 10
+      },
+      "optimized": {
+       "median": 504.75,
+       "min": 491.5,
+       "max": 520.1,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "notEvacuated": {
+      "baseline": {
+       "median": 0.0,
+       "min": 0,
+       "max": 0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 0.0,
+       "min": 0,
+       "max": 0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 0,
+       "tie": 10
+      }
+     },
+     "replanDelaySec": {
+      "optimized": {
+       "median": 10.9,
+       "min": 10.9,
+       "max": 19.9,
+       "n": 10
+      }
+     }
+    },
+    "seeds": 10,
+    "verdict": [
+     "Total evacuation time: Guidance did better, 511.25 against 832.7 (median), in 10 of 10 seeds.",
+     "Time for 95% to leave: Guidance did better, 426.1 against 742.85 (median), in 10 of 10 seeds.",
+     "Peak local density: Guidance did better, 7.82 against 8.12 (median), in 7 of 10 seeds.",
+     "Time spent in red density: Guidance did better, 427756 against 738790 (median), in 10 of 10 seeds.",
+     "Reduced-mobility clearance: Guidance did better, 504.75 against 832.55 (median), in 10 of 10 seeds."
+    ]
+   }
+  },
+  "peak-egress": {
+   "pairs": [
+    {
+     "seed": 42,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 439.0,
+      "t95Sec": 365.0,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 368299.0,
+      "personSecCritical": 272468.0,
+      "exitUse": {
+       "exit_a": 1982,
+       "exit_b": 483,
+       "exit_c": 1612,
+       "exit_d": 923
+      },
+      "reducedMobilityClearanceSec": 438.1,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 319.9,
+      "t95Sec": 289.7,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 275421.0,
+      "personSecCritical": 188118.0,
+      "exitUse": {
+       "exit_a": 1721,
+       "exit_b": 787,
+       "exit_c": 1142,
+       "exit_d": 1350
+      },
+      "reducedMobilityClearanceSec": 319.9,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 43,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 411.1,
+      "t95Sec": 363.7,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 361981.0,
+      "personSecCritical": 267816.0,
+      "exitUse": {
+       "exit_a": 2085,
+       "exit_b": 589,
+       "exit_c": 1529,
+       "exit_d": 797
+      },
+      "reducedMobilityClearanceSec": 410.8,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 321.5,
+      "t95Sec": 291.4,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 270069.0,
+      "personSecCritical": 187541.0,
+      "exitUse": {
+       "exit_a": 1717,
+       "exit_b": 788,
+       "exit_c": 1135,
+       "exit_d": 1360
+      },
+      "reducedMobilityClearanceSec": 317.3,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 44,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 413.3,
+      "t95Sec": 363.1,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 365151.0,
+      "personSecCritical": 268098.0,
+      "exitUse": {
+       "exit_a": 2053,
+       "exit_b": 544,
+       "exit_c": 1569,
+       "exit_d": 834
+      },
+      "reducedMobilityClearanceSec": 411.0,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 332.9,
+      "t95Sec": 296.4,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 272867.0,
+      "personSecCritical": 185211.0,
+      "exitUse": {
+       "exit_a": 1693,
+       "exit_b": 740,
+       "exit_c": 1173,
+       "exit_d": 1394
+      },
+      "reducedMobilityClearanceSec": 331.4,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 45,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 446.7,
+      "t95Sec": 368.5,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 372224.0,
+      "personSecCritical": 275688.0,
+      "exitUse": {
+       "exit_a": 1962,
+       "exit_b": 575,
+       "exit_c": 1655,
+       "exit_d": 808
+      },
+      "reducedMobilityClearanceSec": 446.7,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 342.0,
+      "t95Sec": 296.8,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 273821.0,
+      "personSecCritical": 189531.0,
+      "exitUse": {
+       "exit_a": 1694,
+       "exit_b": 749,
+       "exit_c": 1154,
+       "exit_d": 1403
+      },
+      "reducedMobilityClearanceSec": 338.8,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 46,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 435.6,
+      "t95Sec": 364.2,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 361200.0,
+      "personSecCritical": 265431.0,
+      "exitUse": {
+       "exit_a": 1972,
+       "exit_b": 590,
+       "exit_c": 1610,
+       "exit_d": 828
+      },
+      "reducedMobilityClearanceSec": 435.1,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 343.3,
+      "t95Sec": 299.0,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 269938.0,
+      "personSecCritical": 181962.0,
+      "exitUse": {
+       "exit_a": 1721,
+       "exit_b": 736,
+       "exit_c": 1169,
+       "exit_d": 1374
+      },
+      "reducedMobilityClearanceSec": 343.0,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 47,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 457.5,
+      "t95Sec": 368.8,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 360405.0,
+      "personSecCritical": 270579.0,
+      "exitUse": {
+       "exit_a": 1852,
+       "exit_b": 548,
+       "exit_c": 1670,
+       "exit_d": 930
+      },
+      "reducedMobilityClearanceSec": 455.4,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 351.2,
+      "t95Sec": 293.9,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 283414.0,
+      "personSecCritical": 198493.0,
+      "exitUse": {
+       "exit_a": 1631,
+       "exit_b": 843,
+       "exit_c": 1263,
+       "exit_d": 1263
+      },
+      "reducedMobilityClearanceSec": 351.2,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 48,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 447.2,
+      "t95Sec": 370.2,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 360749.0,
+      "personSecCritical": 266673.0,
+      "exitUse": {
+       "exit_a": 1946,
+       "exit_b": 546,
+       "exit_c": 1658,
+       "exit_d": 850
+      },
+      "reducedMobilityClearanceSec": 446.4,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 362.9,
+      "t95Sec": 298.6,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 266449.0,
+      "personSecCritical": 183831.0,
+      "exitUse": {
+       "exit_a": 1714,
+       "exit_b": 735,
+       "exit_c": 1140,
+       "exit_d": 1411
+      },
+      "reducedMobilityClearanceSec": 345.5,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 49,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 445.6,
+      "t95Sec": 373.2,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 387055.0,
+      "personSecCritical": 292052.0,
+      "exitUse": {
+       "exit_a": 2054,
+       "exit_b": 505,
+       "exit_c": 1631,
+       "exit_d": 810
+      },
+      "reducedMobilityClearanceSec": 445.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 329.7,
+      "t95Sec": 294.6,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 275461.0,
+      "personSecCritical": 187616.0,
+      "exitUse": {
+       "exit_a": 1760,
+       "exit_b": 781,
+       "exit_c": 1155,
+       "exit_d": 1304
+      },
+      "reducedMobilityClearanceSec": 329.2,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 50,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 429.1,
+      "t95Sec": 367.1,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 372092.0,
+      "personSecCritical": 276280.0,
+      "exitUse": {
+       "exit_a": 2014,
+       "exit_b": 528,
+       "exit_c": 1601,
+       "exit_d": 857
+      },
+      "reducedMobilityClearanceSec": 421.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 333.3,
+      "t95Sec": 295.4,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 278712.0,
+      "personSecCritical": 191312.0,
+      "exitUse": {
+       "exit_a": 1664,
+       "exit_b": 773,
+       "exit_c": 1176,
+       "exit_d": 1387
+      },
+      "reducedMobilityClearanceSec": 326.0,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 51,
+     "baseline": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 452.3,
+      "t95Sec": 378.3,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 371813.0,
+      "personSecCritical": 275673.0,
+      "exitUse": {
+       "exit_a": 1955,
+       "exit_b": 531,
+       "exit_c": 1664,
+       "exit_d": 850
+      },
+      "reducedMobilityClearanceSec": 452.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 5000,
+      "evacuated": 5000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 337.0,
+      "t95Sec": 299.5,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 275547.0,
+      "personSecCritical": 190079.0,
+      "exitUse": {
+       "exit_a": 1686,
+       "exit_b": 718,
+       "exit_c": 1202,
+       "exit_d": 1394
+      },
+      "reducedMobilityClearanceSec": 337.0,
+      "replanDelaySec": null
+     }
+    }
+   ],
+   "summary": {
+    "metrics": {
+     "evacuationTimeSec": {
+      "baseline": {
+       "median": 442.3,
+       "min": 411.1,
+       "max": 457.5,
+       "n": 10
+      },
+      "optimized": {
+       "median": 335.15,
+       "min": 319.9,
+       "max": 362.9,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "t95Sec": {
+      "baseline": {
+       "median": 367.8,
+       "min": 363.1,
+       "max": 378.3,
+       "n": 10
+      },
+      "optimized": {
+       "median": 295.9,
+       "min": 289.7,
+       "max": 299.5,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "peakLocalDensity": {
+      "baseline": {
+       "median": 7.82,
+       "min": 7.82,
+       "max": 7.82,
+       "n": 10
+      },
+      "optimized": {
+       "median": 7.82,
+       "min": 7.36,
+       "max": 7.82,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 1,
+       "tie": 9
+      }
+     },
+     "personSecRed": {
+      "baseline": {
+       "median": 366725.0,
+       "min": 360405.0,
+       "max": 387055.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 274621.0,
+       "min": 266449.0,
+       "max": 283414.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "personSecCritical": {
+      "baseline": {
+       "median": 271523.5,
+       "min": 265431.0,
+       "max": 292052.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 187867.0,
+       "min": 181962.0,
+       "max": 198493.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "reducedMobilityClearanceSec": {
+      "baseline": {
+       "median": 441.7,
+       "min": 410.8,
+       "max": 455.4,
+       "n": 10
+      },
+      "optimized": {
+       "median": 334.2,
+       "min": 317.3,
+       "max": 351.2,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "notEvacuated": {
+      "baseline": {
+       "median": 0.0,
+       "min": 0,
+       "max": 0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 0.0,
+       "min": 0,
+       "max": 0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 0,
+       "tie": 10
+      }
+     },
+     "replanDelaySec": {}
+    },
+    "seeds": 10,
+    "verdict": [
+     "Total evacuation time: Guidance did better, 335.15 against 442.3 (median), in 10 of 10 seeds.",
+     "Time for 95% to leave: Guidance did better, 295.9 against 367.8 (median), in 10 of 10 seeds.",
+     "Peak local density: no meaningful difference (7.82 and 7.82).",
+     "Time spent in red density: Guidance did better, 274621 against 366725 (median), in 10 of 10 seeds.",
+     "Reduced-mobility clearance: Guidance did better, 334.2 against 441.7 (median), in 10 of 10 seeds."
+    ]
+   }
+  },
+  "normal-egress": {
+   "pairs": [
+    {
+     "seed": 42,
+     "baseline": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 289.6,
+      "t95Sec": 230.4,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 53724.0,
+      "personSecCritical": 26351.0,
+      "exitUse": {
+       "exit_a": 1227,
+       "exit_b": 327,
+       "exit_c": 901,
+       "exit_d": 545
+      },
+      "reducedMobilityClearanceSec": 289.6,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 279.7,
+      "t95Sec": 212.3,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 41267.0,
+      "personSecCritical": 18807.0,
+      "exitUse": {
+       "exit_a": 1186,
+       "exit_b": 463,
+       "exit_c": 790,
+       "exit_d": 561
+      },
+      "reducedMobilityClearanceSec": 279.7,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 43,
+     "baseline": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 270.0,
+      "t95Sec": 230.9,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 59398.0,
+      "personSecCritical": 31676.0,
+      "exitUse": {
+       "exit_a": 1216,
+       "exit_b": 345,
+       "exit_c": 925,
+       "exit_d": 514
+      },
+      "reducedMobilityClearanceSec": 270.0,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 247.9,
+      "t95Sec": 205.0,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 38096.0,
+      "personSecCritical": 16844.0,
+      "exitUse": {
+       "exit_a": 945,
+       "exit_b": 422,
+       "exit_c": 782,
+       "exit_d": 851
+      },
+      "reducedMobilityClearanceSec": 244.0,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 44,
+     "baseline": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 271.6,
+      "t95Sec": 231.3,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 53697.0,
+      "personSecCritical": 24575.0,
+      "exitUse": {
+       "exit_a": 1199,
+       "exit_b": 349,
+       "exit_c": 953,
+       "exit_d": 499
+      },
+      "reducedMobilityClearanceSec": 271.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 235.7,
+      "t95Sec": 203.6,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 38029.0,
+      "personSecCritical": 15414.0,
+      "exitUse": {
+       "exit_a": 1019,
+       "exit_b": 489,
+       "exit_c": 812,
+       "exit_d": 680
+      },
+      "reducedMobilityClearanceSec": 228.9,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 45,
+     "baseline": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 299.5,
+      "t95Sec": 241.4,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 61123.0,
+      "personSecCritical": 32978.0,
+      "exitUse": {
+       "exit_a": 1135,
+       "exit_b": 368,
+       "exit_c": 1010,
+       "exit_d": 487
+      },
+      "reducedMobilityClearanceSec": 296.1,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 301.4,
+      "t95Sec": 211.4,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 44205.0,
+      "personSecCritical": 20782.0,
+      "exitUse": {
+       "exit_a": 1140,
+       "exit_b": 468,
+       "exit_c": 843,
+       "exit_d": 549
+      },
+      "reducedMobilityClearanceSec": 250.4,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 46,
+     "baseline": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 267.1,
+      "t95Sec": 229.4,
+      "peakLocalDensity": 6.68,
+      "personSecRed": 53832.0,
+      "personSecCritical": 26194.0,
+      "exitUse": {
+       "exit_a": 1179,
+       "exit_b": 367,
+       "exit_c": 931,
+       "exit_d": 523
+      },
+      "reducedMobilityClearanceSec": 264.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 270.1,
+      "t95Sec": 213.0,
+      "peakLocalDensity": 6.55,
+      "personSecRed": 41848.0,
+      "personSecCritical": 18430.0,
+      "exitUse": {
+       "exit_a": 1159,
+       "exit_b": 469,
+       "exit_c": 807,
+       "exit_d": 565
+      },
+      "reducedMobilityClearanceSec": 267.4,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 47,
+     "baseline": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 270.2,
+      "t95Sec": 227.4,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 59484.0,
+      "personSecCritical": 32875.0,
+      "exitUse": {
+       "exit_a": 1159,
+       "exit_b": 373,
+       "exit_c": 953,
+       "exit_d": 515
+      },
+      "reducedMobilityClearanceSec": 270.2,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 254.0,
+      "t95Sec": 207.0,
+      "peakLocalDensity": 6.44,
+      "personSecRed": 42879.0,
+      "personSecCritical": 18401.0,
+      "exitUse": {
+       "exit_a": 1105,
+       "exit_b": 471,
+       "exit_c": 790,
+       "exit_d": 634
+      },
+      "reducedMobilityClearanceSec": 245.0,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 48,
+     "baseline": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 290.5,
+      "t95Sec": 240.3,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 63379.0,
+      "personSecCritical": 35686.0,
+      "exitUse": {
+       "exit_a": 1169,
+       "exit_b": 287,
+       "exit_c": 1017,
+       "exit_d": 527
+      },
+      "reducedMobilityClearanceSec": 288.7,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 245.7,
+      "t95Sec": 211.5,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 43228.0,
+      "personSecCritical": 19920.0,
+      "exitUse": {
+       "exit_a": 967,
+       "exit_b": 413,
+       "exit_c": 836,
+       "exit_d": 784
+      },
+      "reducedMobilityClearanceSec": 244.2,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 49,
+     "baseline": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 295.4,
+      "t95Sec": 250.4,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 68984.0,
+      "personSecCritical": 36489.0,
+      "exitUse": {
+       "exit_a": 1168,
+       "exit_b": 284,
+       "exit_c": 1010,
+       "exit_d": 538
+      },
+      "reducedMobilityClearanceSec": 290.9,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 253.1,
+      "t95Sec": 210.6,
+      "peakLocalDensity": 6.55,
+      "personSecRed": 44447.0,
+      "personSecCritical": 18881.0,
+      "exitUse": {
+       "exit_a": 991,
+       "exit_b": 452,
+       "exit_c": 804,
+       "exit_d": 753
+      },
+      "reducedMobilityClearanceSec": 253.1,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 50,
+     "baseline": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 278.2,
+      "t95Sec": 236.3,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 60656.0,
+      "personSecCritical": 31079.0,
+      "exitUse": {
+       "exit_a": 1202,
+       "exit_b": 339,
+       "exit_c": 964,
+       "exit_d": 495
+      },
+      "reducedMobilityClearanceSec": 277.0,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 286.0,
+      "t95Sec": 217.2,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 44284.0,
+      "personSecCritical": 19495.0,
+      "exitUse": {
+       "exit_a": 1186,
+       "exit_b": 508,
+       "exit_c": 814,
+       "exit_d": 492
+      },
+      "reducedMobilityClearanceSec": 258.6,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 51,
+     "baseline": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 280.8,
+      "t95Sec": 233.8,
+      "peakLocalDensity": 7.24,
+      "personSecRed": 64567.0,
+      "personSecCritical": 37652.0,
+      "exitUse": {
+       "exit_a": 1231,
+       "exit_b": 327,
+       "exit_c": 962,
+       "exit_d": 480
+      },
+      "reducedMobilityClearanceSec": 280.1,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 3000,
+      "evacuated": 3000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 343.4,
+      "t95Sec": 212.1,
+      "peakLocalDensity": 6.9,
+      "personSecRed": 42704.0,
+      "personSecCritical": 20839.0,
+      "exitUse": {
+       "exit_a": 969,
+       "exit_b": 468,
+       "exit_c": 806,
+       "exit_d": 757
+      },
+      "reducedMobilityClearanceSec": 250.2,
+      "replanDelaySec": null
+     }
+    }
+   ],
+   "summary": {
+    "metrics": {
+     "evacuationTimeSec": {
+      "baseline": {
+       "median": 279.5,
+       "min": 267.1,
+       "max": 299.5,
+       "n": 10
+      },
+      "optimized": {
+       "median": 262.05,
+       "min": 235.7,
+       "max": 343.4,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 4,
+       "optimized": 6,
+       "tie": 0
+      }
+     },
+     "t95Sec": {
+      "baseline": {
+       "median": 232.55,
+       "min": 227.4,
+       "max": 250.4,
+       "n": 10
+      },
+      "optimized": {
+       "median": 211.45,
+       "min": 203.6,
+       "max": 217.2,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "peakLocalDensity": {
+      "baseline": {
+       "median": 6.9,
+       "min": 6.68,
+       "max": 7.36,
+       "n": 10
+      },
+      "optimized": {
+       "median": 6.9,
+       "min": 6.44,
+       "max": 6.9,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 5,
+       "tie": 5
+      }
+     },
+     "personSecRed": {
+      "baseline": {
+       "median": 60070.0,
+       "min": 53697.0,
+       "max": 68984.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 42791.5,
+       "min": 38029.0,
+       "max": 44447.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "personSecCritical": {
+      "baseline": {
+       "median": 32275.5,
+       "min": 24575.0,
+       "max": 37652.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 18844.0,
+       "min": 15414.0,
+       "max": 20839.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "reducedMobilityClearanceSec": {
+      "baseline": {
+       "median": 278.55,
+       "min": 264.3,
+       "max": 296.1,
+       "n": 10
+      },
+      "optimized": {
+       "median": 250.3,
+       "min": 228.9,
+       "max": 279.7,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 1,
+       "optimized": 9,
+       "tie": 0
+      }
+     },
+     "notEvacuated": {
+      "baseline": {
+       "median": 0.0,
+       "min": 0,
+       "max": 0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 0.0,
+       "min": 0,
+       "max": 0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 0,
+       "tie": 10
+      }
+     },
+     "replanDelaySec": {}
+    },
+    "seeds": 10,
+    "verdict": [
+     "Total evacuation time: Guidance did better, 262.05 against 279.5 (median), in 6 of 10 seeds.",
+     "Time for 95% to leave: Guidance did better, 211.45 against 232.55 (median), in 10 of 10 seeds.",
+     "Peak local density: no meaningful difference (6.9 and 6.9).",
+     "Time spent in red density: Guidance did better, 42791.5 against 60070 (median), in 10 of 10 seeds.",
+     "Reduced-mobility clearance: Guidance did better, 250.3 against 278.55 (median), in 9 of 10 seeds."
+    ]
+   }
+  },
+  "fire": {
+   "pairs": [
+    {
+     "seed": 42,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 344.5,
+      "t95Sec": 292.0,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 180970.0,
+      "personSecCritical": 122924.0,
+      "exitUse": {
+       "exit_a": 1569,
+       "exit_b": 415,
+       "exit_c": 1275,
+       "exit_d": 741
+      },
+      "reducedMobilityClearanceSec": 344.5,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 306.0,
+      "t95Sec": 259.2,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 140233.0,
+      "personSecCritical": 87758.0,
+      "exitUse": {
+       "exit_a": 1567,
+       "exit_b": 569,
+       "exit_c": 965,
+       "exit_d": 899
+      },
+      "reducedMobilityClearanceSec": 293.0,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 43,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 333.8,
+      "t95Sec": 292.8,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 187085.0,
+      "personSecCritical": 128953.0,
+      "exitUse": {
+       "exit_a": 1645,
+       "exit_b": 478,
+       "exit_c": 1226,
+       "exit_d": 651
+      },
+      "reducedMobilityClearanceSec": 333.8,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 302.2,
+      "t95Sec": 251.0,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 133443.0,
+      "personSecCritical": 77548.0,
+      "exitUse": {
+       "exit_a": 1406,
+       "exit_b": 665,
+       "exit_c": 947,
+       "exit_d": 982
+      },
+      "reducedMobilityClearanceSec": 300.2,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 44,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 352.2,
+      "t95Sec": 301.9,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 192962.0,
+      "personSecCritical": 131853.0,
+      "exitUse": {
+       "exit_a": 1650,
+       "exit_b": 387,
+       "exit_c": 1278,
+       "exit_d": 685
+      },
+      "reducedMobilityClearanceSec": 350.6,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 312.0,
+      "t95Sec": 252.2,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 126383.0,
+      "personSecCritical": 77174.0,
+      "exitUse": {
+       "exit_a": 1353,
+       "exit_b": 602,
+       "exit_c": 928,
+       "exit_d": 1117
+      },
+      "reducedMobilityClearanceSec": 280.4,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 45,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 355.7,
+      "t95Sec": 300.1,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 171972.0,
+      "personSecCritical": 113618.0,
+      "exitUse": {
+       "exit_a": 1533,
+       "exit_b": 455,
+       "exit_c": 1310,
+       "exit_d": 702
+      },
+      "reducedMobilityClearanceSec": 353.4,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 543.9,
+      "t95Sec": 250.1,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 120519.0,
+      "personSecCritical": 72095.0,
+      "exitUse": {
+       "exit_a": 1359,
+       "exit_b": 630,
+       "exit_c": 1017,
+       "exit_d": 994
+      },
+      "reducedMobilityClearanceSec": 284.0,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 46,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 342.3,
+      "t95Sec": 297.1,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 170478.0,
+      "personSecCritical": 112992.0,
+      "exitUse": {
+       "exit_a": 1610,
+       "exit_b": 481,
+       "exit_c": 1224,
+       "exit_d": 685
+      },
+      "reducedMobilityClearanceSec": 342.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 339.3,
+      "t95Sec": 258.1,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 119541.0,
+      "personSecCritical": 71813.0,
+      "exitUse": {
+       "exit_a": 1431,
+       "exit_b": 630,
+       "exit_c": 904,
+       "exit_d": 1035
+      },
+      "reducedMobilityClearanceSec": 281.5,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 47,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 366.3,
+      "t95Sec": 298.3,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 191354.0,
+      "personSecCritical": 134058.0,
+      "exitUse": {
+       "exit_a": 1522,
+       "exit_b": 442,
+       "exit_c": 1305,
+       "exit_d": 731
+      },
+      "reducedMobilityClearanceSec": 366.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 306.1,
+      "t95Sec": 246.1,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 129763.0,
+      "personSecCritical": 78282.0,
+      "exitUse": {
+       "exit_a": 1411,
+       "exit_b": 663,
+       "exit_c": 921,
+       "exit_d": 1005
+      },
+      "reducedMobilityClearanceSec": 294.4,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 48,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 360.3,
+      "t95Sec": 304.9,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 182828.0,
+      "personSecCritical": 123369.0,
+      "exitUse": {
+       "exit_a": 1552,
+       "exit_b": 441,
+       "exit_c": 1339,
+       "exit_d": 668
+      },
+      "reducedMobilityClearanceSec": 359.7,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 407.4,
+      "t95Sec": 251.8,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 126858.0,
+      "personSecCritical": 74161.0,
+      "exitUse": {
+       "exit_a": 1361,
+       "exit_b": 692,
+       "exit_c": 1020,
+       "exit_d": 927
+      },
+      "reducedMobilityClearanceSec": 297.2,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 49,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 385.6,
+      "t95Sec": 326.4,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 203841.0,
+      "personSecCritical": 138965.0,
+      "exitUse": {
+       "exit_a": 1579,
+       "exit_b": 360,
+       "exit_c": 1391,
+       "exit_d": 670
+      },
+      "reducedMobilityClearanceSec": 384.9,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 306.4,
+      "t95Sec": 256.2,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 143759.0,
+      "personSecCritical": 90747.0,
+      "exitUse": {
+       "exit_a": 1372,
+       "exit_b": 492,
+       "exit_c": 1024,
+       "exit_d": 1112
+      },
+      "reducedMobilityClearanceSec": 304.2,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 50,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 359.7,
+      "t95Sec": 299.4,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 184588.0,
+      "personSecCritical": 124074.0,
+      "exitUse": {
+       "exit_a": 1561,
+       "exit_b": 455,
+       "exit_c": 1301,
+       "exit_d": 683
+      },
+      "reducedMobilityClearanceSec": 359.7,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 296.4,
+      "t95Sec": 256.2,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 137614.0,
+      "personSecCritical": 82511.0,
+      "exitUse": {
+       "exit_a": 1528,
+       "exit_b": 605,
+       "exit_c": 948,
+       "exit_d": 919
+      },
+      "reducedMobilityClearanceSec": 296.4,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 51,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 352.4,
+      "t95Sec": 295.6,
+      "peakLocalDensity": 7.82,
+      "personSecRed": 184675.0,
+      "personSecCritical": 125813.0,
+      "exitUse": {
+       "exit_a": 1604,
+       "exit_b": 430,
+       "exit_c": 1278,
+       "exit_d": 688
+      },
+      "reducedMobilityClearanceSec": 345.1,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 305.7,
+      "t95Sec": 255.6,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 139864.0,
+      "personSecCritical": 84668.0,
+      "exitUse": {
+       "exit_a": 1571,
+       "exit_b": 573,
+       "exit_c": 948,
+       "exit_d": 908
+      },
+      "reducedMobilityClearanceSec": 305.2,
+      "replanDelaySec": null
+     }
+    }
+   ],
+   "summary": {
+    "metrics": {
+     "evacuationTimeSec": {
+      "baseline": {
+       "median": 354.05,
+       "min": 333.8,
+       "max": 385.6,
+       "n": 10
+      },
+      "optimized": {
+       "median": 306.25,
+       "min": 296.4,
+       "max": 543.9,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 2,
+       "optimized": 8,
+       "tie": 0
+      }
+     },
+     "t95Sec": {
+      "baseline": {
+       "median": 298.85,
+       "min": 292.0,
+       "max": 326.4,
+       "n": 10
+      },
+      "optimized": {
+       "median": 253.9,
+       "min": 246.1,
+       "max": 259.2,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "peakLocalDensity": {
+      "baseline": {
+       "median": 7.36,
+       "min": 7.36,
+       "max": 7.82,
+       "n": 10
+      },
+      "optimized": {
+       "median": 7.36,
+       "min": 7.36,
+       "max": 7.36,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 4,
+       "tie": 6
+      }
+     },
+     "personSecRed": {
+      "baseline": {
+       "median": 184631.5,
+       "min": 170478.0,
+       "max": 203841.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 131603.0,
+       "min": 119541.0,
+       "max": 143759.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "personSecCritical": {
+      "baseline": {
+       "median": 124943.5,
+       "min": 112992.0,
+       "max": 138965.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 77915.0,
+       "min": 71813.0,
+       "max": 90747.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "reducedMobilityClearanceSec": {
+      "baseline": {
+       "median": 352.0,
+       "min": 333.8,
+       "max": 384.9,
+       "n": 10
+      },
+      "optimized": {
+       "median": 295.4,
+       "min": 280.4,
+       "max": 305.2,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "notEvacuated": {
+      "baseline": {
+       "median": 0.0,
+       "min": 0,
+       "max": 0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 0.0,
+       "min": 0,
+       "max": 0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 0,
+       "tie": 10
+      }
+     },
+     "replanDelaySec": {}
+    },
+    "seeds": 10,
+    "verdict": [
+     "Total evacuation time: Guidance did better, 306.25 against 354.05 (median), in 8 of 10 seeds.",
+     "Time for 95% to leave: Guidance did better, 253.9 against 298.85 (median), in 10 of 10 seeds.",
+     "Peak local density: no meaningful difference (7.36 and 7.36).",
+     "Time spent in red density: Guidance did better, 131603 against 184632 (median), in 10 of 10 seeds.",
+     "Reduced-mobility clearance: Guidance did better, 295.4 against 352 (median), in 10 of 10 seeds."
+    ]
+   }
+  },
+  "severe-weather": {
+   "pairs": [
+    {
+     "seed": 42,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 378.8,
+      "t95Sec": 310.9,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 154206.0,
+      "personSecCritical": 91902.0,
+      "exitUse": {
+       "exit_a": 1413,
+       "exit_b": 553,
+       "exit_c": 1145,
+       "exit_d": 889
+      },
+      "reducedMobilityClearanceSec": 378.8,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 340.7,
+      "t95Sec": 281.3,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 133600.0,
+      "personSecCritical": 77697.0,
+      "exitUse": {
+       "exit_a": 1328,
+       "exit_b": 712,
+       "exit_c": 942,
+       "exit_d": 1018
+      },
+      "reducedMobilityClearanceSec": 340.7,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 43,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 384.6,
+      "t95Sec": 316.9,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 157444.0,
+      "personSecCritical": 94005.0,
+      "exitUse": {
+       "exit_a": 1445,
+       "exit_b": 643,
+       "exit_c": 1113,
+       "exit_d": 799
+      },
+      "reducedMobilityClearanceSec": 384.6,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 345.6,
+      "t95Sec": 284.3,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 129097.0,
+      "personSecCritical": 72970.0,
+      "exitUse": {
+       "exit_a": 1352,
+       "exit_b": 680,
+       "exit_c": 946,
+       "exit_d": 1022
+      },
+      "reducedMobilityClearanceSec": 343.2,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 44,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 362.7,
+      "t95Sec": 305.7,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 133069.0,
+      "personSecCritical": 74286.0,
+      "exitUse": {
+       "exit_a": 1469,
+       "exit_b": 536,
+       "exit_c": 1166,
+       "exit_d": 829
+      },
+      "reducedMobilityClearanceSec": 362.0,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 323.3,
+      "t95Sec": 273.8,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 114759.0,
+      "personSecCritical": 63155.0,
+      "exitUse": {
+       "exit_a": 1331,
+       "exit_b": 573,
+       "exit_c": 891,
+       "exit_d": 1205
+      },
+      "reducedMobilityClearanceSec": 305.8,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 45,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 380.5,
+      "t95Sec": 316.3,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 139048.0,
+      "personSecCritical": 79331.0,
+      "exitUse": {
+       "exit_a": 1352,
+       "exit_b": 605,
+       "exit_c": 1184,
+       "exit_d": 859
+      },
+      "reducedMobilityClearanceSec": 378.5,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 314.5,
+      "t95Sec": 269.9,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 118629.0,
+      "personSecCritical": 65149.0,
+      "exitUse": {
+       "exit_a": 1205,
+       "exit_b": 688,
+       "exit_c": 920,
+       "exit_d": 1187
+      },
+      "reducedMobilityClearanceSec": 309.1,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 46,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 385.8,
+      "t95Sec": 318.3,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 142791.0,
+      "personSecCritical": 83016.0,
+      "exitUse": {
+       "exit_a": 1422,
+       "exit_b": 629,
+       "exit_c": 1134,
+       "exit_d": 815
+      },
+      "reducedMobilityClearanceSec": 384.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 337.9,
+      "t95Sec": 272.5,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 113388.0,
+      "personSecCritical": 61990.0,
+      "exitUse": {
+       "exit_a": 1304,
+       "exit_b": 687,
+       "exit_c": 914,
+       "exit_d": 1095
+      },
+      "reducedMobilityClearanceSec": 336.6,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 47,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 408.2,
+      "t95Sec": 324.7,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 165528.0,
+      "personSecCritical": 102137.0,
+      "exitUse": {
+       "exit_a": 1341,
+       "exit_b": 593,
+       "exit_c": 1154,
+       "exit_d": 912
+      },
+      "reducedMobilityClearanceSec": 408.2,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 347.4,
+      "t95Sec": 279.9,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 143202.0,
+      "personSecCritical": 85903.0,
+      "exitUse": {
+       "exit_a": 1288,
+       "exit_b": 672,
+       "exit_c": 972,
+       "exit_d": 1068
+      },
+      "reducedMobilityClearanceSec": 347.4,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 48,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 385.7,
+      "t95Sec": 314.4,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 141649.0,
+      "personSecCritical": 81332.0,
+      "exitUse": {
+       "exit_a": 1405,
+       "exit_b": 567,
+       "exit_c": 1203,
+       "exit_d": 825
+      },
+      "reducedMobilityClearanceSec": 385.7,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 325.2,
+      "t95Sec": 278.5,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 117391.0,
+      "personSecCritical": 66618.0,
+      "exitUse": {
+       "exit_a": 1307,
+       "exit_b": 604,
+       "exit_c": 930,
+       "exit_d": 1159
+      },
+      "reducedMobilityClearanceSec": 324.2,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 49,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 426.0,
+      "t95Sec": 345.1,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 167510.0,
+      "personSecCritical": 103044.0,
+      "exitUse": {
+       "exit_a": 1423,
+       "exit_b": 495,
+       "exit_c": 1248,
+       "exit_d": 834
+      },
+      "reducedMobilityClearanceSec": 425.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 362.5,
+      "t95Sec": 287.0,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 129996.0,
+      "personSecCritical": 75942.0,
+      "exitUse": {
+       "exit_a": 1310,
+       "exit_b": 589,
+       "exit_c": 1007,
+       "exit_d": 1094
+      },
+      "reducedMobilityClearanceSec": 362.1,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 50,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 403.4,
+      "t95Sec": 319.7,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 145767.0,
+      "personSecCritical": 83551.0,
+      "exitUse": {
+       "exit_a": 1387,
+       "exit_b": 596,
+       "exit_c": 1190,
+       "exit_d": 827
+      },
+      "reducedMobilityClearanceSec": 402.8,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 334.7,
+      "t95Sec": 271.1,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 120566.0,
+      "personSecCritical": 67811.0,
+      "exitUse": {
+       "exit_a": 1307,
+       "exit_b": 666,
+       "exit_c": 986,
+       "exit_d": 1041
+      },
+      "reducedMobilityClearanceSec": 334.7,
+      "replanDelaySec": null
+     }
+    },
+    {
+     "seed": 51,
+     "baseline": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 383.4,
+      "t95Sec": 310.3,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 147530.0,
+      "personSecCritical": 84679.0,
+      "exitUse": {
+       "exit_a": 1431,
+       "exit_b": 563,
+       "exit_c": 1153,
+       "exit_d": 853
+      },
+      "reducedMobilityClearanceSec": 382.3,
+      "replanDelaySec": null
+     },
+     "optimized": {
+      "total": 4000,
+      "evacuated": 4000,
+      "notEvacuated": 0,
+      "evacuationTimeSec": 318.9,
+      "t95Sec": 263.4,
+      "peakLocalDensity": 7.36,
+      "personSecRed": 122379.0,
+      "personSecCritical": 67559.0,
+      "exitUse": {
+       "exit_a": 1335,
+       "exit_b": 670,
+       "exit_c": 914,
+       "exit_d": 1081
+      },
+      "reducedMobilityClearanceSec": 315.4,
+      "replanDelaySec": null
+     }
+    }
+   ],
+   "summary": {
+    "metrics": {
+     "evacuationTimeSec": {
+      "baseline": {
+       "median": 385.15,
+       "min": 362.7,
+       "max": 426.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 336.3,
+       "min": 314.5,
+       "max": 362.5,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "t95Sec": {
+      "baseline": {
+       "median": 316.6,
+       "min": 305.7,
+       "max": 345.1,
+       "n": 10
+      },
+      "optimized": {
+       "median": 276.15,
+       "min": 263.4,
+       "max": 287.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "peakLocalDensity": {
+      "baseline": {
+       "median": 7.36,
+       "min": 7.36,
+       "max": 7.36,
+       "n": 10
+      },
+      "optimized": {
+       "median": 7.36,
+       "min": 7.36,
+       "max": 7.36,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 0,
+       "tie": 10
+      }
+     },
+     "personSecRed": {
+      "baseline": {
+       "median": 146648.5,
+       "min": 133069.0,
+       "max": 167510.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 121472.5,
+       "min": 113388.0,
+       "max": 143202.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "personSecCritical": {
+      "baseline": {
+       "median": 84115.0,
+       "min": 74286.0,
+       "max": 103044.0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 67685.0,
+       "min": 61990.0,
+       "max": 85903.0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "reducedMobilityClearanceSec": {
+      "baseline": {
+       "median": 384.45,
+       "min": 362.0,
+       "max": 425.3,
+       "n": 10
+      },
+      "optimized": {
+       "median": 335.65,
+       "min": 305.8,
+       "max": 362.1,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 10,
+       "tie": 0
+      }
+     },
+     "notEvacuated": {
+      "baseline": {
+       "median": 0.0,
+       "min": 0,
+       "max": 0,
+       "n": 10
+      },
+      "optimized": {
+       "median": 0.0,
+       "min": 0,
+       "max": 0,
+       "n": 10
+      },
+      "wins": {
+       "baseline": 0,
+       "optimized": 0,
+       "tie": 10
+      }
+     },
+     "replanDelaySec": {}
+    },
+    "seeds": 10,
+    "verdict": [
+     "Total evacuation time: Guidance did better, 336.3 against 385.15 (median), in 10 of 10 seeds.",
+     "Time for 95% to leave: Guidance did better, 276.15 against 316.6 (median), in 10 of 10 seeds.",
+     "Peak local density: no meaningful difference (7.36 and 7.36).",
+     "Time spent in red density: Guidance did better, 121472 against 146648 (median), in 10 of 10 seeds.",
+     "Reduced-mobility clearance: Guidance did better, 335.65 against 384.45 (median), in 10 of 10 seeds."
+    ]
+   }
+  }
+ },
+ "forecast": {
+  "seeds": [
+   101,
+   102,
+   103,
+   104,
+   105
+  ],
+  "scenarios": [
+   "normal-egress",
+   "peak-egress",
+   "blocked-exit",
+   "arrival-surge",
+   "stage-surge",
+   "fire"
+  ],
+  "simulatedHours": 4.79,
+  "combined": {
+   "precision": 0.653,
+   "recall": 0.907,
+   "medianWarningSec": 15.0,
+   "falseAlarmsPerHour": 18.99,
+   "tp": 171,
+   "fp": 91,
+   "caught": 156,
+   "entries": 172
+  },
+  "trend": {
+   "precision": 0.702,
+   "recall": 0.895,
+   "medianWarningSec": 15.0,
+   "falseAlarmsPerHour": 15.65,
+   "tp": 177,
+   "fp": 75,
+   "caught": 154,
+   "entries": 172
+  },
+  "flow": {
+   "precision": 0.7,
+   "recall": 0.634,
+   "medianWarningSec": 15,
+   "falseAlarmsPerHour": 10.02,
+   "tp": 112,
+   "fp": 48,
+   "caught": 109,
+   "entries": 172
+  }
+ }
+}

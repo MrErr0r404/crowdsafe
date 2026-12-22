@@ -1,0 +1,23 @@
+{
+  "_note": "Fixed templates. Set reviewed to true only after a fluent speaker and the venue safety team approve the wording. The third language is configurable: replace 'mr' with any language code.",
+  "languages": {
+    "en": {
+      "label": "English", "reviewed": false,
+      "move": "{zone}, please walk to {exit}, {direction}.",
+      "wait": "{zone}, please stay where you are. We will ask you to walk to {exit} in about {minutes} minutes.",
+      "directions": {"left": "on your left", "right": "on your right", "ahead": "ahead of you", "behind": "behind you"}
+    },
+    "hi": {
+      "label": "हिन्दी", "reviewed": false,
+      "move": "{zone}, कृपया आराम से चलकर {exit} पर जाएँ, जो {direction} है।",
+      "wait": "{zone}, कृपया अभी अपनी जगह पर रहें। लगभग {minutes} मिनट में हम आपको {exit} पर जाने के लिए कहेंगे।",
+      "directions": {"left": "आपके बाईं ओर", "right": "आपके दाईं ओर", "ahead": "आपके सामने", "behind": "आपके पीछे"}
+    },
+    "mr": {
+      "label": "मराठी", "reviewed": false,
+      "move": "{zone}, कृपया शांतपणे चालत {exit} कडे जा, ते {direction} आहे.",
+      "wait": "{zone}, कृपया सध्या जागेवरच थांबा. सुमारे {minutes} मिनिटांत आम्ही तुम्हाला {exit} कडे जाण्यास सांगू.",
+      "directions": {"left": "तुमच्या डावीकडे", "right": "तुमच्या उजवीकडे", "ahead": "तुमच्या समोर", "behind": "तुमच्या मागे"}
+    }
+  }
+}

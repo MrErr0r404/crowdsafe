@@ -1,0 +1,416 @@
+{
+ "schemaVersion": 1,
+ "createdAt": "2026-12-20T00:00:00+00:00",
+ "updatedAt": "2026-12-20T00:00:00+00:00",
+ "id": "small-hall",
+ "name": "Community Hall",
+ "blueprintUrl": "/samples/small-hall.svg",
+ "metresPerPixel": 0.05,
+ "widthM": 40.0,
+ "heightM": 24.0,
+ "fallbackPlanId": "p0",
+ "fallbackPlan": {
+  "id": "p0",
+  "assignments": [
+   {
+    "zoneId": "foyer",
+    "exitId": "front",
+    "share": 1.0,
+    "pathM": [
+     [
+      32.25,
+      12.25
+     ],
+     [
+      35.25,
+      9.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "help",
+    "exitId": "front",
+    "share": 1.0,
+    "pathM": [
+     [
+      37.75,
+      16.75
+     ],
+     [
+      35.25,
+      14.25
+     ],
+     [
+      35.25,
+      10.75
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "main",
+    "exitId": "front",
+    "share": 0.4,
+    "pathM": [
+     [
+      15.75,
+      11.75
+     ],
+     [
+      18.25,
+      9.25
+     ],
+     [
+      35.25,
+      8.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "main",
+    "exitId": "rear",
+    "share": 0.25,
+    "pathM": [
+     [
+      15.75,
+      11.75
+     ],
+     [
+      26.25,
+      1.25
+     ],
+     [
+      39.25,
+      1.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "main",
+    "exitId": "side",
+    "share": 0.35,
+    "pathM": [
+     [
+      15.75,
+      11.75
+     ],
+     [
+      12.25,
+      15.25
+     ],
+     [
+      12.25,
+      23.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "stairs",
+    "exitId": "rear",
+    "share": 1.0,
+    "pathM": [
+     [
+      33.75,
+      1.75
+     ],
+     [
+      39.25,
+      1.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   }
+  ],
+  "approvedBy": "sample-data",
+  "approvedAt": "2026-12-20T00:00:00+00:00"
+ },
+ "zones": [
+  {
+   "id": "stage",
+   "venueId": "small-hall",
+   "name": "Stage",
+   "polygonM": [
+    [
+     0.0,
+     8.0
+    ],
+    [
+     4.0,
+     8.0
+    ],
+    [
+     4.0,
+     16.0
+    ],
+    [
+     0.0,
+     16.0
+    ]
+   ],
+   "type": "stage",
+   "areaM2": 32.0,
+   "capacity": 0,
+   "densityProfile": "moving",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "main",
+   "venueId": "small-hall",
+   "name": "Main hall",
+   "polygonM": [
+    [
+     4.0,
+     0.0
+    ],
+    [
+     28.0,
+     0.0
+    ],
+    [
+     28.0,
+     24.0
+    ],
+    [
+     4.0,
+     24.0
+    ]
+   ],
+   "type": "walkable",
+   "areaM2": 576.0,
+   "capacity": 900,
+   "densityProfile": "standing",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "foyer",
+   "venueId": "small-hall",
+   "name": "Foyer",
+   "polygonM": [
+    [
+     28.0,
+     4.0
+    ],
+    [
+     36.0,
+     4.0
+    ],
+    [
+     36.0,
+     20.0
+    ],
+    [
+     28.0,
+     20.0
+    ]
+   ],
+   "type": "walkable",
+   "areaM2": 128.0,
+   "capacity": 250,
+   "densityProfile": "moving",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "stairs",
+   "venueId": "small-hall",
+   "name": "Rear stairs",
+   "polygonM": [
+    [
+     28.0,
+     0.0
+    ],
+    [
+     40.0,
+     0.0
+    ],
+    [
+     40.0,
+     4.0
+    ],
+    [
+     28.0,
+     4.0
+    ]
+   ],
+   "type": "stairs",
+   "areaM2": 48.0,
+   "capacity": 40,
+   "densityProfile": "moving",
+   "stepFree": false,
+   "slopePct": 0.0
+  },
+  {
+   "id": "help",
+   "venueId": "small-hall",
+   "name": "Assistance point",
+   "polygonM": [
+    [
+     36.0,
+     14.0
+    ],
+    [
+     40.0,
+     14.0
+    ],
+    [
+     40.0,
+     20.0
+    ],
+    [
+     36.0,
+     20.0
+    ]
+   ],
+   "type": "assistance",
+   "areaM2": 24.0,
+   "capacity": 20,
+   "densityProfile": "moving",
+   "stepFree": true,
+   "slopePct": 0.0
+  }
+ ],
+ "exits": [
+  {
+   "id": "front",
+   "venueId": "small-hall",
+   "name": "Front doors",
+   "segmentM": [
+    [
+     36.0,
+     8.0
+    ],
+    [
+     36.0,
+     11.0
+    ]
+   ],
+   "widthM": 3.0,
+   "flowRatePerMPerMin": 60.0,
+   "conditionFactor": 1.0,
+   "capacityPerMin": 180.0,
+   "capacityOverridePerMin": null,
+   "overrideReason": "",
+   "status": "open",
+   "stepFree": true
+  },
+  {
+   "id": "rear",
+   "venueId": "small-hall",
+   "name": "Rear stair door",
+   "segmentM": [
+    [
+     40.0,
+     1.0
+    ],
+    [
+     40.0,
+     3.0
+    ]
+   ],
+   "widthM": 2.0,
+   "flowRatePerMPerMin": 48.0,
+   "conditionFactor": 1.0,
+   "capacityPerMin": 96.0,
+   "capacityOverridePerMin": null,
+   "overrideReason": "",
+   "status": "open",
+   "stepFree": false
+  },
+  {
+   "id": "side",
+   "venueId": "small-hall",
+   "name": "Side door",
+   "segmentM": [
+    [
+     12.0,
+     24.0
+    ],
+    [
+     13.5,
+     24.0
+    ]
+   ],
+   "widthM": 1.5,
+   "flowRatePerMPerMin": 60.0,
+   "conditionFactor": 1.0,
+   "capacityPerMin": 90.0,
+   "capacityOverridePerMin": null,
+   "overrideReason": "",
+   "status": "open",
+   "stepFree": true
+  }
+ ],
+ "entrances": [
+  {
+   "id": "door_in",
+   "name": "Front entry",
+   "segmentM": [
+    [
+     36.0,
+     5.0
+    ],
+    [
+     36.0,
+     7.0
+    ]
+   ],
+   "ratePerMin": 60.0
+  }
+ ],
+ "obstacles": [
+  {
+   "id": "w1",
+   "name": "Foyer wall north",
+   "kind": "wall",
+   "polygonM": [
+    [
+     28.0,
+     4.0
+    ],
+    [
+     28.0,
+     9.0
+    ]
+   ],
+   "thicknessM": 0.3
+  },
+  {
+   "id": "w2",
+   "name": "Foyer wall south",
+   "kind": "wall",
+   "polygonM": [
+    [
+     28.0,
+     15.0
+    ],
+    [
+     28.0,
+     24.0
+    ]
+   ],
+   "thicknessM": 0.3
+  },
+  {
+   "id": "w3",
+   "name": "Stair wall",
+   "kind": "wall",
+   "polygonM": [
+    [
+     28.0,
+     4.0
+    ],
+    [
+     40.0,
+     4.0
+    ]
+   ],
+   "thicknessM": 0.3
+  }
+ ]
+}

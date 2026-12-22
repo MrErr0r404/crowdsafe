@@ -1,0 +1,64 @@
+{
+ "schemaVersion": 1,
+ "createdAt": "2026-12-20T00:00:00+00:00",
+ "updatedAt": "2026-12-20T00:00:00+00:00",
+ "id": "blocked-exit",
+ "venueId": "demo-ground",
+ "name": "Blocked exit",
+ "description": "Peak egress with Exit A blocked 30 s in.",
+ "expectedObservations": [
+  "Without guidance, people reach Exit A before turning back.",
+  "Remaining capacity is 720/min."
+ ],
+ "crowdSize": 5000,
+ "seed": 42,
+ "distribution": [
+  {
+   "zoneId": "z_a",
+   "share": 0.3
+  },
+  {
+   "zoneId": "z_b",
+   "share": 0.18
+  },
+  {
+   "zoneId": "z_c",
+   "share": 0.14
+  },
+  {
+   "zoneId": "z_d",
+   "share": 0.24
+  },
+  {
+   "zoneId": "z_e",
+   "share": 0.08
+  },
+  {
+   "zoneId": "z_f",
+   "share": 0.06
+  }
+ ],
+ "desiredSpeedMean": 1.34,
+ "desiredSpeedSd": 0.26,
+ "reducedMobilityShare": 0.05,
+ "reducedMobilitySpeed": 0.7,
+ "groupShare": 0.5,
+ "compliance": 0.8,
+ "reactionMedianSec": 15.0,
+ "urgency": 0.2,
+ "egressStartSec": 0.0,
+ "timeLimitSec": 1800.0,
+ "arrivals": {
+  "count": 0,
+  "durationSec": 600.0,
+  "destinations": []
+ },
+ "events": [
+  {
+   "timeSec": 30.0,
+   "type": "exit_blocked",
+   "targetId": "exit_a",
+   "params": {}
+  }
+ ]
+}

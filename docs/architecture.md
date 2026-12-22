@@ -1,0 +1,33 @@
+# Architecture
+
+```mermaid
+flowchart TD
+  UI[React frontend] -->|HTTP commands| API[FastAPI process]
+  API -->|WebSocket: positions 10 Hz, analytics 1 Hz| UI
+  API <-->|pipe| W[Worker process, one per live run]
+  API --> DB[(SQLite: venues, runs, events, audit)]
+  W --> F[(Compressed frame files)]
+  API -->|copy of live state| S[Sandbox processes]
+  API --> C[Comparison processes]
+  subgraph Engine, no FastAPI or UI imports
+    V[venue: grid and graph] --> SIM[sim: agents]
+    SIM -->|CrowdState| R[risk] --> P[predict] --> PL[plan] --> REC[recommend]
+    REC --> D{Operator decision}
+    D -->|approved only| SIM
+    D --> A[audit entries]
+  end
+  W --- V
+```
+
+- `engine/session.py` ties one run together. The live worker, sandbox and comparison runner all use it, so they cannot drift apart.
+- `engine/models.py` is the source of truth for data. `backend/scripts/export_types.py` generates `frontend/src/types.ts`.
+- The only way guidance reaches simulated people is `RunSession._activate`, which runs after a decision.
+- Operator commands go to the worker and come back with a result. The API stores audit entries before it answers.
+- A future video or sensor source needs to produce `CrowdState`. Risk, forecasts and alerts use nothing else.
+
+## Decision flow
+
+1. An incident or trigger makes the planner compute a plan from zone counts, exit states and the venue graph.
+2. The plan is published as `proposed`. It expires after 60 s of run time.
+3. An operator approves, modifies or rejects it. A changed version or a newly closed exit gives HTTP 409.
+4. Approval makes it `active`. People who follow guidance change course after their own reaction delay.

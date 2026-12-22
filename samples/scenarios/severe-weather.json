@@ -1,0 +1,71 @@
+{
+ "schemaVersion": 1,
+ "createdAt": "2026-12-20T00:00:00+00:00",
+ "updatedAt": "2026-12-20T00:00:00+00:00",
+ "id": "severe-weather",
+ "venueId": "demo-ground",
+ "name": "Severe weather",
+ "description": "A storm wets open fields; evacuation starts at 30 s.",
+ "expectedObservations": [
+  "Walking speed falls in exposed zones.",
+  "Exposed zones come first in the release order."
+ ],
+ "crowdSize": 4000,
+ "seed": 42,
+ "distribution": [
+  {
+   "zoneId": "z_a",
+   "share": 0.3
+  },
+  {
+   "zoneId": "z_b",
+   "share": 0.18
+  },
+  {
+   "zoneId": "z_c",
+   "share": 0.14
+  },
+  {
+   "zoneId": "z_d",
+   "share": 0.24
+  },
+  {
+   "zoneId": "z_e",
+   "share": 0.08
+  },
+  {
+   "zoneId": "z_f",
+   "share": 0.06
+  }
+ ],
+ "desiredSpeedMean": 1.34,
+ "desiredSpeedSd": 0.26,
+ "reducedMobilityShare": 0.05,
+ "reducedMobilitySpeed": 0.7,
+ "groupShare": 0.5,
+ "compliance": 0.8,
+ "reactionMedianSec": 15.0,
+ "urgency": 0.2,
+ "egressStartSec": 30.0,
+ "timeLimitSec": 1800.0,
+ "arrivals": {
+  "count": 0,
+  "durationSec": 600.0,
+  "destinations": []
+ },
+ "events": [
+  {
+   "timeSec": 10.0,
+   "type": "severe_weather",
+   "targetId": "",
+   "params": {
+    "surfaceFactor": 0.75,
+    "zoneIds": [
+     "z_b",
+     "z_c",
+     "z_d"
+    ]
+   }
+  }
+ ]
+}

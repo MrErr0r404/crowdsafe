@@ -1,0 +1,823 @@
+{
+ "schemaVersion": 1,
+ "createdAt": "2026-12-20T00:00:00+00:00",
+ "updatedAt": "2026-12-20T00:00:00+00:00",
+ "id": "demo-ground",
+ "name": "Demo Ground",
+ "blueprintUrl": "/samples/demo-ground.svg",
+ "metresPerPixel": 0.1,
+ "widthM": 160.0,
+ "heightM": 100.0,
+ "fallbackPlanId": "p0",
+ "fallbackPlan": {
+  "id": "p0",
+  "assignments": [
+   {
+    "zoneId": "assist",
+    "exitId": "exit_d",
+    "share": 1.0,
+    "pathM": [
+     [
+      153.75,
+      95.75
+     ],
+     [
+      150.25,
+      99.25
+     ],
+     [
+      114.75,
+      99.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "z_a",
+    "exitId": "exit_a",
+    "share": 1.0,
+    "pathM": [
+     [
+      79.75,
+      22.75
+     ],
+     [
+      72.25,
+      30.25
+     ],
+     [
+      0.75,
+      30.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "z_b",
+    "exitId": "exit_a",
+    "share": 1.0,
+    "pathM": [
+     [
+      22.25,
+      25.25
+     ],
+     [
+      17.25,
+      30.25
+     ],
+     [
+      0.75,
+      30.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "z_c",
+    "exitId": "exit_c",
+    "share": 1.0,
+    "pathM": [
+     [
+      137.75,
+      25.25
+     ],
+     [
+      140.75,
+      28.25
+     ],
+     [
+      159.25,
+      28.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "z_d",
+    "exitId": "exit_a",
+    "share": 0.3,
+    "pathM": [
+     [
+      79.75,
+      50.25
+     ],
+     [
+      76.25,
+      50.25
+     ],
+     [
+      60.75,
+      34.75
+     ],
+     [
+      52.25,
+      34.75
+     ],
+     [
+      47.75,
+      30.25
+     ],
+     [
+      0.75,
+      30.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "z_d",
+    "exitId": "exit_c",
+    "share": 0.4,
+    "pathM": [
+     [
+      79.75,
+      50.25
+     ],
+     [
+      83.75,
+      50.25
+     ],
+     [
+      99.25,
+      34.75
+     ],
+     [
+      107.75,
+      34.75
+     ],
+     [
+      114.25,
+      28.25
+     ],
+     [
+      159.25,
+      28.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "z_d",
+    "exitId": "exit_d",
+    "share": 0.3,
+    "pathM": [
+     [
+      79.75,
+      50.25
+     ],
+     [
+      110.25,
+      80.75
+     ],
+     [
+      110.25,
+      99.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "z_e",
+    "exitId": "exit_b",
+    "share": 0.85,
+    "pathM": [
+     [
+      35.25,
+      77.25
+     ],
+     [
+      30.25,
+      82.25
+     ],
+     [
+      30.25,
+      99.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "z_e",
+    "exitId": "exit_d",
+    "share": 0.15,
+    "pathM": [
+     [
+      35.25,
+      77.25
+     ],
+     [
+      57.25,
+      99.25
+     ],
+     [
+      110.25,
+      99.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   },
+   {
+    "zoneId": "z_f",
+    "exitId": "exit_d",
+    "share": 1.0,
+    "pathM": [
+     [
+      119.25,
+      77.25
+     ],
+     [
+      110.25,
+      86.25
+     ],
+     [
+      110.25,
+      99.25
+     ]
+    ],
+    "releaseAtSec": 0.0
+   }
+  ],
+  "approvedBy": "sample-data",
+  "approvedAt": "2026-12-20T00:00:00+00:00"
+ },
+ "zones": [
+  {
+   "id": "stage",
+   "venueId": "demo-ground",
+   "name": "Stage",
+   "polygonM": [
+    [
+     60.0,
+     0.0
+    ],
+    [
+     100.0,
+     0.0
+    ],
+    [
+     100.0,
+     12.0
+    ],
+    [
+     60.0,
+     12.0
+    ]
+   ],
+   "type": "stage",
+   "areaM2": 480.0,
+   "capacity": 0,
+   "densityProfile": "moving",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "backstage_w",
+   "venueId": "demo-ground",
+   "name": "Backstage West",
+   "polygonM": [
+    [
+     45.0,
+     0.0
+    ],
+    [
+     60.0,
+     0.0
+    ],
+    [
+     60.0,
+     12.0
+    ],
+    [
+     45.0,
+     12.0
+    ]
+   ],
+   "type": "restricted",
+   "areaM2": 180.0,
+   "capacity": 0,
+   "densityProfile": "moving",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "backstage_e",
+   "venueId": "demo-ground",
+   "name": "Backstage East",
+   "polygonM": [
+    [
+     100.0,
+     0.0
+    ],
+    [
+     115.0,
+     0.0
+    ],
+    [
+     115.0,
+     12.0
+    ],
+    [
+     100.0,
+     12.0
+    ]
+   ],
+   "type": "restricted",
+   "areaM2": 180.0,
+   "capacity": 0,
+   "densityProfile": "moving",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "z_a",
+   "venueId": "demo-ground",
+   "name": "Zone A (Front pit)",
+   "polygonM": [
+    [
+     45.0,
+     12.0
+    ],
+    [
+     115.0,
+     12.0
+    ],
+    [
+     115.0,
+     34.0
+    ],
+    [
+     45.0,
+     34.0
+    ]
+   ],
+   "type": "walkable",
+   "areaM2": 1540.0,
+   "capacity": 3000,
+   "densityProfile": "standing",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "z_b",
+   "venueId": "demo-ground",
+   "name": "Zone B (West field)",
+   "polygonM": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     45.0,
+     0.0
+    ],
+    [
+     45.0,
+     50.0
+    ],
+    [
+     0.0,
+     50.0
+    ]
+   ],
+   "type": "walkable",
+   "areaM2": 2250.0,
+   "capacity": 4000,
+   "densityProfile": "standing",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "z_c",
+   "venueId": "demo-ground",
+   "name": "Zone C (East field)",
+   "polygonM": [
+    [
+     115.0,
+     0.0
+    ],
+    [
+     160.0,
+     0.0
+    ],
+    [
+     160.0,
+     50.0
+    ],
+    [
+     115.0,
+     50.0
+    ]
+   ],
+   "type": "walkable",
+   "areaM2": 2250.0,
+   "capacity": 4000,
+   "densityProfile": "standing",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "z_d",
+   "venueId": "demo-ground",
+   "name": "Zone D (Centre field)",
+   "polygonM": [
+    [
+     45.0,
+     34.0
+    ],
+    [
+     115.0,
+     34.0
+    ],
+    [
+     115.0,
+     62.0
+    ],
+    [
+     45.0,
+     62.0
+    ]
+   ],
+   "type": "walkable",
+   "areaM2": 1960.0,
+   "capacity": 4000,
+   "densityProfile": "standing",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "z_e",
+   "venueId": "demo-ground",
+   "name": "Zone E (Food court)",
+   "polygonM": [
+    [
+     0.0,
+     50.0
+    ],
+    [
+     45.0,
+     50.0
+    ],
+    [
+     45.0,
+     62.0
+    ],
+    [
+     75.0,
+     62.0
+    ],
+    [
+     75.0,
+     100.0
+    ],
+    [
+     0.0,
+     100.0
+    ]
+   ],
+   "type": "walkable",
+   "areaM2": 3390.0,
+   "capacity": 5000,
+   "densityProfile": "moving",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "z_f",
+   "venueId": "demo-ground",
+   "name": "Zone F (South lawn)",
+   "polygonM": [
+    [
+     75.0,
+     62.0
+    ],
+    [
+     115.0,
+     62.0
+    ],
+    [
+     115.0,
+     50.0
+    ],
+    [
+     160.0,
+     50.0
+    ],
+    [
+     160.0,
+     92.0
+    ],
+    [
+     148.0,
+     92.0
+    ],
+    [
+     148.0,
+     100.0
+    ],
+    [
+     75.0,
+     100.0
+    ]
+   ],
+   "type": "walkable",
+   "areaM2": 3674.0,
+   "capacity": 5000,
+   "densityProfile": "moving",
+   "stepFree": true,
+   "slopePct": 0.0
+  },
+  {
+   "id": "assist",
+   "venueId": "demo-ground",
+   "name": "Assistance point",
+   "polygonM": [
+    [
+     148.0,
+     92.0
+    ],
+    [
+     160.0,
+     92.0
+    ],
+    [
+     160.0,
+     100.0
+    ],
+    [
+     148.0,
+     100.0
+    ]
+   ],
+   "type": "assistance",
+   "areaM2": 96.0,
+   "capacity": 60,
+   "densityProfile": "moving",
+   "stepFree": true,
+   "slopePct": 0.0
+  }
+ ],
+ "exits": [
+  {
+   "id": "exit_a",
+   "venueId": "demo-ground",
+   "name": "Exit A (West)",
+   "segmentM": [
+    [
+     0.0,
+     30.0
+    ],
+    [
+     0.0,
+     36.0
+    ]
+   ],
+   "widthM": 6.0,
+   "flowRatePerMPerMin": 60.0,
+   "conditionFactor": 1.0,
+   "capacityPerMin": 360.0,
+   "capacityOverridePerMin": null,
+   "overrideReason": "",
+   "status": "open",
+   "stepFree": true
+  },
+  {
+   "id": "exit_b",
+   "venueId": "demo-ground",
+   "name": "Exit B (South-west)",
+   "segmentM": [
+    [
+     30.0,
+     100.0
+    ],
+    [
+     33.0,
+     100.0
+    ]
+   ],
+   "widthM": 3.0,
+   "flowRatePerMPerMin": 60.0,
+   "conditionFactor": 1.0,
+   "capacityPerMin": 180.0,
+   "capacityOverridePerMin": null,
+   "overrideReason": "",
+   "status": "open",
+   "stepFree": true
+  },
+  {
+   "id": "exit_c",
+   "venueId": "demo-ground",
+   "name": "Exit C (East)",
+   "segmentM": [
+    [
+     160.0,
+     28.0
+    ],
+    [
+     160.0,
+     32.0
+    ]
+   ],
+   "widthM": 4.0,
+   "flowRatePerMPerMin": 60.0,
+   "conditionFactor": 1.0,
+   "capacityPerMin": 240.0,
+   "capacityOverridePerMin": null,
+   "overrideReason": "",
+   "status": "open",
+   "stepFree": true
+  },
+  {
+   "id": "exit_d",
+   "venueId": "demo-ground",
+   "name": "Exit D (South-east)",
+   "segmentM": [
+    [
+     110.0,
+     100.0
+    ],
+    [
+     115.0,
+     100.0
+    ]
+   ],
+   "widthM": 5.0,
+   "flowRatePerMPerMin": 60.0,
+   "conditionFactor": 1.0,
+   "capacityPerMin": 300.0,
+   "capacityOverridePerMin": null,
+   "overrideReason": "",
+   "status": "open",
+   "stepFree": true
+  }
+ ],
+ "entrances": [
+  {
+   "id": "gate_n",
+   "name": "Gate North-west",
+   "segmentM": [
+    [
+     10.0,
+     0.0
+    ],
+    [
+     16.0,
+     0.0
+    ]
+   ],
+   "ratePerMin": 240.0
+  },
+  {
+   "id": "gate_s",
+   "name": "Gate South",
+   "segmentM": [
+    [
+     78.0,
+     100.0
+    ],
+    [
+     84.0,
+     100.0
+    ]
+   ],
+   "ratePerMin": 240.0
+  }
+ ],
+ "obstacles": [
+  {
+   "id": "foh",
+   "name": "Sound desk",
+   "kind": "obstacle",
+   "polygonM": [
+    [
+     76.0,
+     44.0
+    ],
+    [
+     84.0,
+     44.0
+    ],
+    [
+     84.0,
+     50.0
+    ],
+    [
+     76.0,
+     50.0
+    ]
+   ],
+   "thicknessM": 0.3
+  },
+  {
+   "id": "bar_w",
+   "name": "Barrier West",
+   "kind": "barrier",
+   "polygonM": [
+    [
+     45.0,
+     12.0
+    ],
+    [
+     45.0,
+     26.0
+    ]
+   ],
+   "thicknessM": 0.3
+  },
+  {
+   "id": "bar_e",
+   "name": "Barrier East",
+   "kind": "barrier",
+   "polygonM": [
+    [
+     115.0,
+     12.0
+    ],
+    [
+     115.0,
+     26.0
+    ]
+   ],
+   "thicknessM": 0.3
+  },
+  {
+   "id": "bar_1",
+   "name": "Pit rail left",
+   "kind": "barrier",
+   "polygonM": [
+    [
+     52.0,
+     34.0
+    ],
+    [
+     74.0,
+     34.0
+    ]
+   ],
+   "thicknessM": 0.3
+  },
+  {
+   "id": "bar_2",
+   "name": "Pit rail right",
+   "kind": "barrier",
+   "polygonM": [
+    [
+     86.0,
+     34.0
+    ],
+    [
+     108.0,
+     34.0
+    ]
+   ],
+   "thicknessM": 0.3
+  },
+  {
+   "id": "stalls",
+   "name": "Food stalls",
+   "kind": "obstacle",
+   "polygonM": [
+    [
+     14.0,
+     70.0
+    ],
+    [
+     40.0,
+     70.0
+    ],
+    [
+     40.0,
+     74.0
+    ],
+    [
+     14.0,
+     74.0
+    ]
+   ],
+   "thicknessM": 0.3
+  },
+  {
+   "id": "toilets",
+   "name": "Toilet block",
+   "kind": "obstacle",
+   "polygonM": [
+    [
+     125.0,
+     66.0
+    ],
+    [
+     140.0,
+     66.0
+    ],
+    [
+     140.0,
+     71.0
+    ],
+    [
+     125.0,
+     71.0
+    ]
+   ],
+   "thicknessM": 0.3
+  }
+ ]
+}

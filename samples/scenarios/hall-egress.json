@@ -1,0 +1,38 @@
+{
+ "schemaVersion": 1,
+ "createdAt": "2026-12-20T00:00:00+00:00",
+ "updatedAt": "2026-12-20T00:00:00+00:00",
+ "id": "hall-egress",
+ "venueId": "small-hall",
+ "name": "Hall egress",
+ "description": "Small second venue with a stepped rear exit.",
+ "expectedObservations": [],
+ "crowdSize": 500,
+ "seed": 42,
+ "distribution": [
+  {
+   "zoneId": "main",
+   "share": 0.9
+  },
+  {
+   "zoneId": "foyer",
+   "share": 0.1
+  }
+ ],
+ "desiredSpeedMean": 1.34,
+ "desiredSpeedSd": 0.26,
+ "reducedMobilityShare": 0.05,
+ "reducedMobilitySpeed": 0.7,
+ "groupShare": 0.5,
+ "compliance": 0.8,
+ "reactionMedianSec": 15.0,
+ "urgency": 0.2,
+ "egressStartSec": 0.0,
+ "timeLimitSec": 1800.0,
+ "arrivals": {
+  "count": 0,
+  "durationSec": 600.0,
+  "destinations": []
+ },
+ "events": []
+}

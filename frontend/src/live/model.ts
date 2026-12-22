@@ -1,0 +1,149 @@
+// Pure state for one run, shared by the live view and replay. No React in here, so it is easy to test.
+import type {
+  Alert, Announcement, CrowdState, EvacuationPlan, Incident, Obstacle, RiskEvent, Run, StaffTask, ZoneForecast,
+} from "../types";
+
+export interface LiveMetrics {
+  remaining: number; exited: number; total: number; outsideQueue: number; peakDensity: number; personSecRed: number;
+  reducedMobilityRemaining: number; clearanceSec: number | null; egressStartSec: number | null; redZones: number;
+}
+export interface Analytics {
+  state: CrowdState; risk: RiskEvent[]; phase: "event" | "egress"; metrics: LiveMetrics; release: Record<string, number>;
+  announcements?: Announcement[]; staff?: StaffTask[];
+}
+export interface TimelineItem { ms: number; kind: "incident" | "alert" | "decision"; text: string; level?: string }
+export interface HistoryPoint { t: number; remaining: number; zones: Record<string, number> }
+export interface LiveState {
+  run: Run | null; status: Run["status"]; speed: number; simTimeMs: number; seq: number; analytics: Analytics | null;
+  forecasts: Record<string, ZoneForecast>; alerts: Record<string, Alert>; incidents: Record<string, Incident>;
+  plans: Record<string, EvacuationPlan>; announcements: Announcement[]; staff: StaffTask[]; corridorM: [number, number][];
+  obstacles: Obstacle[] | null; history: HistoryPoint[]; timeline: TimelineItem[]; previousPlanId: string | null;
+}
+export interface Message { type: string; seq: number; simTimeMs: number; payload: any }
+
+export const emptyLive = (): LiveState => ({
+  run: null, status: "created", speed: 1, simTimeMs: 0, seq: 0, analytics: null, forecasts: {}, alerts: {}, incidents: {},
+  plans: {}, announcements: [], staff: [], corridorM: [], obstacles: null, history: [], timeline: [], previousPlanId: null,
+});
+
+const byId = <T extends { id: string }>(xs: T[]) => Object.fromEntries(xs.map((x) => [x.id, x]));
+const INCIDENTS: Record<string, string> = {
+  exit_blocked: "Exit blocked", exit_restricted: "Exit partly blocked", exit_open: "Exit opened", fire: "Fire or smoke",
+  stage_surge: "Stage surge", medical: "Medical emergency", barrier_failure: "Barrier failure",
+  severe_weather: "Severe weather", egress_start: "Evacuation started",
+};
+export const incidentName = (t: string) => INCIDENTS[t] ?? t;
+
+function note(s: LiveState, item: TimelineItem): TimelineItem[] {
+  return s.timeline.some((x) => x.text === item.text && x.ms === item.ms) ? s.timeline : [...s.timeline, item].slice(-400);
+}
+
+export function timelineFrom(type: string, p: any, ms: number): TimelineItem | null {
+  if (type === "incident" && !Array.isArray(p))
+    return { ms: p.active || p.endMs === p.startMs ? p.startMs : p.endMs, kind: "incident", text: incidentName(p.type) + (p.active || p.endMs === p.startMs ? "" : " cleared") };
+  if (type === "alert" && p.status === "open" && p.count === 1 && (p.level === "red" || p.level === "critical") && p.openedMs === ms)
+    return { ms, kind: "alert", text: p.title, level: p.level };
+  if (type === "plan_proposed" && p.status === "proposed") return { ms, kind: "decision", text: `Plan ${p.id} proposed` };
+  if (type === "plan_proposed" && p.status === "rejected") return { ms, kind: "decision", text: `Plan ${p.id} rejected` };
+  if (type === "plan_active" && p.status === "active") return { ms, kind: "decision", text: `Plan ${p.id} active` };
+  return null;
+}
+
+export function reduce(s: LiveState, m: Message): LiveState {
+  const p = m.payload;
+  const n: LiveState = { ...s, seq: Math.max(s.seq, m.seq), simTimeMs: m.simTimeMs };
+  const item = timelineFrom(m.type, p, m.simTimeMs);
+  if (item) n.timeline = note(s, item);
+  switch (m.type) {
+    case "snapshot": {
+      const fresh = s.run?.id === p.run.id && m.simTimeMs >= s.simTimeMs ? s : emptyLive();
+      let timeline = fresh.timeline;
+      for (const i of p.incidents as Incident[]) timeline = note({ ...n, timeline }, timelineFrom("incident", i, i.startMs)!);
+      for (const x of p.plans as EvacuationPlan[])
+        if (x.activatedMs !== null) timeline = note({ ...n, timeline }, { ms: x.activatedMs, kind: "decision", text: `Plan ${x.id} active` });
+      for (const x of (p.missed ?? []) as Message[]) {
+        const t = timelineFrom(x.type, x.payload, x.simTimeMs);
+        if (t) timeline = note({ ...n, timeline }, t);
+      }
+      const done = (p.plans as EvacuationPlan[]).filter((x) => x.status === "completed" && x.kind === "evacuation");
+      return {
+        ...n, run: p.run, status: p.status, speed: p.speed, analytics: p.analytics, seq: m.seq, timeline, history: fresh.history,
+        forecasts: Object.fromEntries((p.forecasts as ZoneForecast[]).map((f) => [f.zoneId, f])), alerts: byId(p.alerts),
+        incidents: byId(p.incidents), plans: byId(p.plans), announcements: p.announcements, staff: p.staff, corridorM: p.corridorM,
+        obstacles: p.obstacles, previousPlanId: done.at(-1)?.id ?? null,
+      };
+    }
+    case "risk_update": {
+      const a = p as Analytics;
+      const zones = Object.fromEntries(a.state.zones.map((z) => [z.zoneId, z.densityLocal]));
+      n.analytics = a;
+      n.announcements = a.announcements ?? s.announcements;
+      n.staff = a.staff ?? s.staff;
+      n.history = [...s.history.filter((h) => h.t < m.simTimeMs / 1000), { t: m.simTimeMs / 1000, remaining: a.metrics.remaining, zones }].slice(-300);
+      return n;
+    }
+    case "forecast":
+      n.forecasts = Object.fromEntries((p as ZoneForecast[]).map((f) => [f.zoneId, f]));
+      return n;
+    case "alert":
+      n.alerts = { ...s.alerts, [p.id]: p };
+      return n;
+    case "incident":
+      n.incidents = Array.isArray(p) ? byId(p) : { ...s.incidents, [p.id]: p };
+      return n;
+    case "plan_proposed":
+    case "plan_active": {
+      const plans = { ...s.plans };
+      // A newer proposal replaces older ones, exactly as the server does.
+      if (p.status === "proposed") for (const o of Object.values(plans)) if (o.kind === p.kind && o.status === "proposed" && o.id !== p.id) plans[o.id] = { ...o, status: "expired" };
+      plans[p.id] = p;
+      n.plans = plans;
+      if (p.kind === "evacuation" && p.status === "completed") n.previousPlanId = p.id;
+      return n;
+    }
+    case "run_status":
+      if (p.status === "created" && m.simTimeMs === 0) return { ...emptyLive(), run: s.run, seq: m.seq, speed: p.speed, obstacles: s.obstacles };
+      n.status = p.status;
+      n.speed = p.speed;
+      return n;
+    case "heartbeat":
+      n.status = p.status;
+      n.speed = p.speed;
+      return n;
+  }
+  return n;
+}
+
+const ORDER: Record<string, number> = { critical: 3, red: 2, yellow: 1, green: 0, unknown: 1 };
+export function sortedAlerts(s: LiveState): Alert[] {
+  return Object.values(s.alerts).filter((a) => a.status !== "resolved").sort((a, b) =>
+    Number(b.escalated) - Number(a.escalated) || Number(b.status === "open") - Number(a.status === "open") ||
+    ORDER[b.level] - ORDER[a.level] || b.openedMs - a.openedMs);
+}
+export const planWith = (s: LiveState, status: string, kind = "evacuation") =>
+  Object.values(s.plans).filter((p) => p.status === status && p.kind === kind).sort((a, b) => b.version - a.version)[0] ?? null;
+
+export interface Frame { simTimeMs: number; n: number; xy: Uint16Array; rho: Uint8Array }
+
+/** Live message: "CSF1", seq, simTimeMs, then the positions block. */
+export function parseFrame(buf: ArrayBuffer): Frame | null {
+  const v = new DataView(buf);
+  if (buf.byteLength < 16 || v.getUint32(0, false) !== 0x43534631) return null;
+  return parsePositions(buf, 12, v.getUint32(8, true));
+}
+/** Positions block: n, then x and y in centimetres, then local density times ten. */
+export function parsePositions(buf: ArrayBuffer, at: number, simTimeMs: number): Frame | null {
+  const n = new DataView(buf).getUint32(at, true);
+  if (buf.byteLength < at + 4 + n * 5) return null;
+  return { simTimeMs, n, xy: new Uint16Array(buf.slice(at + 4, at + 4 + n * 4)), rho: new Uint8Array(buf, at + 4 + n * 4, n) };
+}
+export function decodeBase64(b64: string): ArrayBuffer {
+  const s = atob(b64);
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out.buffer;
+}
+
+export const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, "0")}`;
+export const duration = (sec: number | null | undefined) =>
+  sec === null || sec === undefined ? "Not available" : sec < 60 ? `${Math.round(sec)} s` : `${(sec / 60).toFixed(1)} min`;

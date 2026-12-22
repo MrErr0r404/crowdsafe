@@ -1,0 +1,25 @@
+{
+  "thresholds": {
+    "version": 1,
+    "moving": {"yellow": 2, "red": 4, "critical": 5},
+    "standing": {"yellow": 3, "red": 4, "critical": 6}
+  },
+  "risk": {
+    "weights": {"density": 0.45, "slowdown": 0.20, "flow": 0.20, "trend": 0.15},
+    "scoreBands": {"yellow": 35, "red": 60, "critical": 80},
+    "raiseAfterSec": 2, "lowerAfterSec": 10, "lowerFactor": 0.9,
+    "minConfidence": 0.5, "maxDataAgeSec": 5, "hotspotMinPeople": 10,
+    "counterflowShare": 0.15, "hazardNearM": 15
+  },
+  "predict": {"windowSec": 20, "horizonsSec": [30, 60, 120], "densityCap": 8.0},
+  "plan": {
+    "cohortSize": 50, "maxIterations": 3, "convergence": 0.02, "minImprovement": 0.05, "minImprovementSec": 10,
+    "exitClearanceRise": 0.20, "periodicSec": 15, "timeoutSec": 3, "expirySec": 60,
+    "rejectCooldownSec": 60, "waitPenalty": 0.5, "approvalDelaySec": 10, "portalFlowPerMPerMin": 60,
+    "upperRangeFlowFactor": 0.8, "compliancePrior": 0.8, "reactionMedianPrior": 15
+  },
+  "alerts": {"escalateAfterSec": 15},
+  "inflow": {"slowFactor": 0.5, "reopenDensityFactor": 0.75, "outsideQueueLimit": 600},
+  "audit": {"targetClearanceSec": 480, "warnMargin": 0.85},
+  "corridor": {"widthM": 3.0, "congestedDensity": 2.0}
+}

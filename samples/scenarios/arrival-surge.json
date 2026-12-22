@@ -1,0 +1,66 @@
+{
+ "schemaVersion": 1,
+ "createdAt": "2026-12-20T00:00:00+00:00",
+ "updatedAt": "2026-12-20T00:00:00+00:00",
+ "id": "arrival-surge",
+ "venueId": "demo-ground",
+ "name": "Arrival surge",
+ "description": "3,000 people arrive in 6 minutes, most heading for the front pit.",
+ "expectedObservations": [
+  "Density in Zone A rises steadily.",
+  "Entry control is recommended if Zone A is forecast to turn red."
+ ],
+ "crowdSize": 1500,
+ "seed": 42,
+ "distribution": [
+  {
+   "zoneId": "z_a",
+   "share": 0.3
+  },
+  {
+   "zoneId": "z_b",
+   "share": 0.18
+  },
+  {
+   "zoneId": "z_c",
+   "share": 0.14
+  },
+  {
+   "zoneId": "z_d",
+   "share": 0.24
+  },
+  {
+   "zoneId": "z_e",
+   "share": 0.08
+  },
+  {
+   "zoneId": "z_f",
+   "share": 0.06
+  }
+ ],
+ "desiredSpeedMean": 1.34,
+ "desiredSpeedSd": 0.26,
+ "reducedMobilityShare": 0.05,
+ "reducedMobilitySpeed": 0.7,
+ "groupShare": 0.5,
+ "compliance": 0.8,
+ "reactionMedianSec": 15.0,
+ "urgency": 0.2,
+ "egressStartSec": null,
+ "timeLimitSec": 1200.0,
+ "arrivals": {
+  "count": 3000,
+  "durationSec": 360.0,
+  "destinations": [
+   {
+    "zoneId": "z_a",
+    "share": 0.7
+   },
+   {
+    "zoneId": "z_d",
+    "share": 0.3
+   }
+  ]
+ },
+ "events": []
+}
