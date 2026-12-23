@@ -79,4 +79,4 @@ Everything stays in `data/` on this computer. CrowdSafe stores anonymous positio
 
 ## License
 
-CrowdSafe has no open-source license. All rights are reserved.
+CrowdSafe is free to use, change and share under the [MIT License](LICENSE). The person detector that the first start downloads is [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX), under the Apache License 2.0.
