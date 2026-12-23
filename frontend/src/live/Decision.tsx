@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { post } from "../api";
 import { can, Dialog } from "../components/ui";
 import { useStore } from "../store";
@@ -8,16 +8,36 @@ import { duration, planWith, type LiveState } from "./model";
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 export default function Decision({ live, venue }: { live: LiveState; venue: Venue }) {
-  const { user, runId, say, set } = useStore();
+  const plan = planWith(live, "proposed") ?? planWith(live, "proposed", "inflow");
+  const name = (id: string) => [...venue.zones, ...venue.exits].find((x) => x.id === id)?.name.replace(/\s*\(.*/, "") ?? id;
+  return plan ? <Proposal key={plan.id} plan={plan} live={live} venue={venue} name={name} /> : <NoProposal live={live} name={name} />;
+}
+
+function NoProposal({ live, name }: { live: LiveState; name: (id: string) => string }) {
+  const { user, runId, say } = useStore();
+  const active = planWith(live, "active"), inflow = planWith(live, "active", "inflow"), guided = live.run?.strategy !== "baseline";
+  const ask = (phased: boolean) => post(`/runs/${runId}/plans`, { phased }).catch((e) => say(e.message, true));
+  return (
+    <section className="decision quietly">
+      <h2>{active ? "Active plan" : "No plan waiting"}</h2>
+      {active && <>
+        <p>{active.action}</p>
+        <p className="dim">Approved by {active.decidedBy}. Checked again every 15 s of run time.</p>
+        <Countdown live={live} name={name} />
+      </>}
+      {!active && <p className="dim">{guided ? "A recommendation appears here when it would help by at least 5% or remove a danger." : "This run shows what people do without guidance."}</p>}
+      {inflow && <p>Entry: {inflow.action}</p>}
+      {can(user?.role, "operator") && guided && live.status !== "completed" && live.status !== "created" &&
+        <div className="buttons"><button onClick={() => ask(false)}>Ask for a plan</button><button onClick={() => ask(true)}>Ask for a phased plan</button></div>}
+    </section>
+  );
+}
+
+function Proposal({ plan, live, venue, name }: { plan: EvacuationPlan; live: LiveState; venue: Venue; name: (id: string) => string }) {
+  const { user, runId, say } = useStore();
   const [mode, setMode] = useState<"reject" | "modify" | null>(null);
   const [busy, setBusy] = useState(false);
-  const plan = planWith(live, "proposed") ?? planWith(live, "proposed", "inflow");
-  const active = planWith(live, "active"), inflow = planWith(live, "active", "inflow");
-  useEffect(() => setMode(null), [plan?.id]);
-  const name = (id: string) => [...venue.zones, ...venue.exits].find((x) => x.id === id)?.name.replace(/\s*\(.*/, "") ?? id;
-  const operator = can(user?.role, "operator");
   const decide = async (decision: string, reason = "", assignments?: unknown) => {
-    if (!plan) return;
     setBusy(true);
     try {
       await post(`/runs/${runId}/plans/${plan.id}/decision`, { decision, version: plan.version, reason, assignments }, true);
@@ -25,54 +45,50 @@ export default function Decision({ live, venue }: { live: LiveState; venue: Venu
       setMode(null);
     } catch (e: any) { say(e.message, true); } finally { setBusy(false); }
   };
-  const ask = (phased: boolean) => post(`/runs/${runId}/plans`, { phased }).catch((e) => say(e.message, true));
-
-  if (!plan) return (
-    <section className="decision quietly">
-      <h2>{active ? "Active plan" : "No plan waiting"}</h2>
-      {active ? <>
-        <p>{active.action}</p>
-        <p className="dim">Approved by {active.decidedBy}. Checked again every 15 s of run time.</p>
-        <Countdown live={live} name={name} />
-      </> : live.run?.strategy === "baseline" ? <p className="dim">This run shows what people do without guidance.</p>
-        : <p className="dim">A recommendation appears here when it would help by at least 5% or remove a danger.</p>}
-      {inflow && <p>Entry: {inflow.action}</p>}
-      {operator && live.run?.strategy !== "baseline" && live.status !== "completed" && live.status !== "created" &&
-        <div className="buttons"><button onClick={() => ask(false)}>Ask for a plan</button><button onClick={() => ask(true)}>Ask for a phased plan</button></div>}
-    </section>
-  );
-
-  const full = plan.scope === "full", allowed = operator && (!full || can(user?.role, "supervisor"));
+  const full = plan.scope === "full", operator = can(user?.role, "operator"), allowed = operator && (!full || can(user?.role, "supervisor"));
   const left = Math.max(0, Math.round((plan.expiresMs - live.simTimeMs) / 1000));
   return (
     <section className="decision" aria-live="polite" data-testid="decision">
       <h2>{plan.kind === "inflow" ? "Entry control" : full ? "Full evacuation" : "Recommended plan"} <span className="dim">{plan.urgency} urgency, expires in {left} s</span></h2>
-      {!plan.valid && <div className="problem" role="alert"><strong>This is the least harmful option found, not a safe plan.</strong><ul>{plan.violations.map((v) => <li key={v}>{v}</li>)}</ul></div>}
-      <p className="action">{plan.action}</p>
-      {plan.kind === "evacuation" && <p className="effect"><span>Estimated clearance</span> <strong className="num">{duration(plan.etaSec)}</strong> <span>instead of {duration(plan.noActionEtaSec)}</span></p>}
-      <details open={plan.diff.length > 0 && plan.diff.length <= 6}>
-        <summary>What changes ({plan.diff.length})</summary>
-        <table><tbody>{plan.diff.map((d) => <tr key={d.zoneId + d.exitId}><td>{name(d.zoneId)} to {name(d.exitId)}</td><td className="num">{pct(d.fromShare)} → {pct(d.toShare)}</td><td className="dim">{d.why}</td></tr>)}</tbody></table>
-      </details>
-      <details>
-        <summary>Why, and how sure ({plan.confidenceLabel} confidence)</summary>
-        <p>{plan.rationale}</p>
-        {plan.riskOfInaction && <p>If nothing changes: {plan.riskOfInaction}</p>}
-        <p>{plan.expectedEffect}</p>
-        <ul>{plan.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
-        {plan.exitLoads.length > 0 && <table><tbody>{plan.exitLoads.map((l) => <tr key={l.exitId}><td>{name(l.exitId)}</td><td className="num">{l.people} people</td><td className="num">clear in {duration(l.finishSec)}</td></tr>)}</tbody></table>}
-      </details>
-      <div className="buttons">
-        <button className="primary" disabled={!allowed || busy} onClick={() => decide("approve")}>Approve</button>
-        {plan.kind === "evacuation" && <button disabled={!operator || busy} onClick={() => set({ screen: "sandbox" })}>Test first</button>}
-        {plan.kind === "evacuation" && <button disabled={!allowed || busy} onClick={() => setMode("modify")}>Modify</button>}
-        <button disabled={!operator || busy} onClick={() => setMode("reject")}>Reject</button>
-      </div>
+      <PlanText plan={plan} name={name} />
+      <PlanButtons plan={plan} operator={operator && !busy} allowed={allowed && !busy} approve={() => decide("approve")} setMode={setMode} />
       {operator && !allowed && <p className="dim">A supervisor has to approve a full evacuation.</p>}
       {mode === "reject" && <Reject onClose={() => setMode(null)} onSend={(r) => decide("reject", r)} />}
       {mode === "modify" && <Modify plan={plan} venue={venue} live={live} name={name} onClose={() => setMode(null)} onSend={(r, a) => decide("modify", r, a)} />}
     </section>
   );
+}
+
+function PlanButtons({ plan, operator, allowed, approve, setMode }: { plan: EvacuationPlan; operator: boolean; allowed: boolean; approve: () => void; setMode: (m: "reject" | "modify") => void }) {
+  const set = useStore((s) => s.set);
+  return (
+    <div className="buttons">
+      <button className="primary" disabled={!allowed} onClick={approve}>Approve</button>
+      {plan.kind === "evacuation" && <button disabled={!operator} onClick={() => set({ screen: "sandbox" })}>Test first</button>}
+      {plan.kind === "evacuation" && <button disabled={!allowed} onClick={() => setMode("modify")}>Modify</button>}
+      <button disabled={!operator} onClick={() => setMode("reject")}>Reject</button>
+    </div>
+  );
+}
+
+function PlanText({ plan, name }: { plan: EvacuationPlan; name: (id: string) => string }) {
+  return <>
+    {!plan.valid && <div className="problem" role="alert"><strong>This is the least harmful option found, not a safe plan.</strong><ul>{plan.violations.map((v) => <li key={v}>{v}</li>)}</ul></div>}
+    <p className="action">{plan.action}</p>
+    {plan.kind === "evacuation" && <p className="effect"><span>Estimated clearance</span> <strong className="num">{duration(plan.etaSec)}</strong> <span>instead of {duration(plan.noActionEtaSec)}</span></p>}
+    <details open={plan.diff.length > 0 && plan.diff.length <= 6}>
+      <summary>What changes ({plan.diff.length})</summary>
+      <table><tbody>{plan.diff.map((d) => <tr key={d.zoneId + d.exitId}><td>{name(d.zoneId)} to {name(d.exitId)}</td><td className="num">{pct(d.fromShare)} → {pct(d.toShare)}</td><td className="dim">{d.why}</td></tr>)}</tbody></table>
+    </details>
+    <details>
+      <summary>Why, and how sure ({plan.confidenceLabel} confidence)</summary>
+      <p>{plan.rationale}</p>
+      {plan.riskOfInaction && <p>If nothing changes: {plan.riskOfInaction}</p>}
+      <p>{plan.expectedEffect}</p>
+      <ul>{plan.limitations.map((l) => <li key={l}>{l}</li>)}</ul>
+      {plan.exitLoads.length > 0 && <table><tbody>{plan.exitLoads.map((l) => <tr key={l.exitId}><td>{name(l.exitId)}</td><td className="num">{l.people} people</td><td className="num">clear in {duration(l.finishSec)}</td></tr>)}</tbody></table>}
+    </details>
+  </>;
 }
 
 function Countdown({ live, name }: { live: LiveState; name: (id: string) => string }) {

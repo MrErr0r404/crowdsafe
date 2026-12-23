@@ -4,15 +4,27 @@ Crowd monitoring and evacuation decision support for packed venues. It keeps a s
 
 > Decision support only. Not a certified life-safety system. Follow the approved venue safety plan and emergency services.
 
-## Start
+## Installation
 
-You need Python 3.11+ and Node.js 20+.
+You need Python 3.12 or newer and Node.js 20 or newer. Then download the project and start it:
 
 ```
+git clone https://github.com/MrErr0r404/crowdsafe.git
+cd crowdsafe
 python run.py
 ```
 
-The first start installs packages, downloads the 36 MB person detector and builds the frontend, so it needs internet once. After that it works offline. It opens your browser at the address it prints (port 8000, or the next free one). Choose a demo role to enter.
+The first start installs the packages, downloads the 36 MB person detector and builds the frontend, so it needs internet once. After that it works offline.
+
+## Usage
+
+`python run.py` opens your browser at the address it prints (port 8000, or the next free one). Choose a demo role, then:
+
+1. Open **Live operations**, choose a scenario and press **Start**.
+2. Press **Report incident** to block an exit. Read the recommended plan, then approve or reject it.
+3. Open **Replay and report** to look back at the run and download the report.
+
+For the full walkthrough, see [docs/demo.md](docs/demo.md).
 
 | Command | What it does |
 |---|---|
@@ -22,7 +34,7 @@ The first start installs packages, downloads the 36 MB person detector and build
 | `npm run e2e` (in `frontend`) | Runs the browser tests |
 | `python backend/scripts/evaluate.py` | Reproduces every number in `docs/results.md` (about 20 minutes) |
 
-For the walkthrough, see [docs/demo.md](docs/demo.md).
+The package versions are fixed, so every computer gets the ones that were tested. To update one, change it in `backend/requirements.txt` and run the tests.
 
 ## What works
 
@@ -64,3 +76,7 @@ Everything stays in `data/` on this computer. CrowdSafe stores anonymous positio
 ## Documents
 
 [Architecture](docs/architecture.md) · [API](docs/api.md) · [Assumptions](docs/assumptions.md) · [Technical report](docs/technical-report.md) · [Results](docs/results.md) · [Sample report](docs/sample-report.pdf)
+
+## License
+
+CrowdSafe has no open-source license. All rights are reserved.

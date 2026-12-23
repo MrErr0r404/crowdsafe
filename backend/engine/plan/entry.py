@@ -68,7 +68,7 @@ def _summary(plan: EntryPlan, label: str, closed: str | None = None) -> dict:
     r = _run(plan, closed)
     rates = np.array([g.lanes * plan.lanePerMin for g in r["gates"]])
     wait = float((r["queue"].max(1) / rates).max())
-    over = any(g.spaceM2 and q > g.spaceM2 * CFG["queueDensity"] + 1e-6 for g, q in zip(r["gates"], r["queue"].max(1)))
+    over = any(g.spaceM2 and q > g.spaceM2 * CFG["queueDensity"] + 1e-6 for g, q in zip(r["gates"], r["queue"].max(1), strict=True))
     return dict(label=label, maxWaitMin=round(wait, 1), maxQueue=round(float(r["queue"].sum(0).max())),
                 lanes=sum(g.lanes for g in r["gates"]),
                 lanesNeeded=sum(_lanes_needed(plan.people * g.share, plan, g.spaceM2) for g in r["gates"] if g.share),
@@ -109,7 +109,7 @@ def plan_entry(venue: Venue, plan: EntryPlan) -> dict:
     def add(result, title, detail, fix=""):
         findings.append(dict(result=result, title=title, detail=detail, fix=fix))
 
-    for g, q in zip(r["gates"], r["queue"]):
+    for g, q in zip(r["gates"], r["queue"], strict=True):
         rate, longest, name = g.lanes * plan.lanePerMin, float(q.max()), names[g.entranceId]
         need = _lanes_needed(plan.people * g.share, plan, g.spaceM2)
         holds = round(g.spaceM2 * CFG["queueDensity"]) if g.spaceM2 else None
@@ -184,7 +184,7 @@ def busiest_window(venue: Venue, plan: EntryPlan) -> tuple[Venue, Scenario, floa
         timeLimitSec=(end - start) * 60 + 60,
         arrivals=Arrivals(count=round(new.sum()), durationSec=(end - start) * 60, destinations=to,
                           profile=np.maximum(np.diff(by_gate.sum(0)), 0).tolist(),
-                          entrances=[EntranceShare(entranceId=g.entranceId, share=n / new.sum()) for g, n in zip(r["gates"], new)])), start
+                          entrances=[EntranceShare(entranceId=g.entranceId, share=n / new.sum()) for g, n in zip(r["gates"], new, strict=True)])), start
 
 
 def simulate_entry(venue: Venue, scenario: Scenario, thresholds: Thresholds, seed: int) -> dict[str, dict]:
@@ -193,7 +193,7 @@ def simulate_entry(venue: Venue, scenario: Scenario, thresholds: Thresholds, see
     worst = {r.zoneId: dict(level="green", density=0.0, reasons=[]) for r in s.risk}
     while not s.sim.finished():
         s.run_for(1)
-        for z, r in zip(s.state.zones, s.risk):
+        for z, r in zip(s.state.zones, s.risk, strict=True):
             w = worst[z.zoneId]
             w["density"] = max(w["density"], z.densityLocal)
             if rank(r.level) > rank(w["level"]):

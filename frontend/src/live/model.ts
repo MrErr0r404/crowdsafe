@@ -39,78 +39,73 @@ function note(s: LiveState, item: TimelineItem): TimelineItem[] {
   return s.timeline.some((x) => x.text === item.text && x.ms === item.ms) ? s.timeline : [...s.timeline, item].slice(-400);
 }
 
+function incidentItem(p: Incident): TimelineItem {
+  const started = p.active || p.endMs === p.startMs;
+  return { ms: started ? p.startMs : p.endMs!, kind: "incident", text: incidentName(p.type) + (started ? "" : " cleared") };
+}
+
+/** Only the first time a zone gets to high risk: repeats would hide everything else on the timeline. */
+const isNews = (p: Alert, ms: number) => p.status === "open" && p.count === 1 && (p.level === "red" || p.level === "critical") && p.openedMs === ms;
+
 export function timelineFrom(type: string, p: any, ms: number): TimelineItem | null {
-  if (type === "incident" && !Array.isArray(p))
-    return { ms: p.active || p.endMs === p.startMs ? p.startMs : p.endMs, kind: "incident", text: incidentName(p.type) + (p.active || p.endMs === p.startMs ? "" : " cleared") };
-  if (type === "alert" && p.status === "open" && p.count === 1 && (p.level === "red" || p.level === "critical") && p.openedMs === ms)
-    return { ms, kind: "alert", text: p.title, level: p.level };
-  if (type === "plan_proposed" && p.status === "proposed") return { ms, kind: "decision", text: `Plan ${p.id} proposed` };
-  if (type === "plan_proposed" && p.status === "rejected") return { ms, kind: "decision", text: `Plan ${p.id} rejected` };
-  if (type === "plan_active" && p.status === "active") return { ms, kind: "decision", text: `Plan ${p.id} active` };
-  return null;
+  if (type === "incident") return Array.isArray(p) ? null : incidentItem(p);
+  if (type === "alert") return isNews(p, ms) ? { ms, kind: "alert", text: p.title, level: p.level } : null;
+  const told = type === "plan_proposed" ? ["proposed", "rejected"] : type === "plan_active" ? ["active"] : [];
+  return told.includes(p.status) ? { ms, kind: "decision", text: `Plan ${p.id} ${p.status}` } : null;
+}
+
+function fromSnapshot(s: LiveState, n: LiveState, m: Message): LiveState {
+  const p = m.payload, plans = p.plans as EvacuationPlan[];
+  const same = s.run?.id === p.run.id && m.simTimeMs >= s.simTimeMs ? s : emptyLive();
+  const items = [
+    ...(p.incidents as Incident[]).map(incidentItem),
+    ...plans.filter((x) => x.activatedMs !== null).map((x): TimelineItem => ({ ms: x.activatedMs!, kind: "decision", text: `Plan ${x.id} active` })),
+    ...((p.missed ?? []) as Message[]).map((x) => timelineFrom(x.type, x.payload, x.simTimeMs)).filter((x) => x !== null),
+  ];
+  const done = plans.filter((x) => x.status === "completed" && x.kind === "evacuation");
+  return {
+    ...n, run: p.run, status: p.status, speed: p.speed, analytics: p.analytics, seq: m.seq, history: same.history,
+    timeline: items.reduce((timeline, x) => note({ ...n, timeline }, x), same.timeline),
+    forecasts: Object.fromEntries((p.forecasts as ZoneForecast[]).map((f) => [f.zoneId, f])), alerts: byId(p.alerts),
+    incidents: byId(p.incidents), plans: byId(plans), announcements: p.announcements, staff: p.staff, corridorM: p.corridorM,
+    obstacles: p.obstacles, previousPlanId: done.at(-1)?.id ?? null,
+  };
+}
+
+function withAnalytics(n: LiveState, a: Analytics, ms: number): LiveState {
+  const point = { t: ms / 1000, remaining: a.metrics.remaining, zones: Object.fromEntries(a.state.zones.map((z) => [z.zoneId, z.densityLocal])) };
+  return {
+    ...n, analytics: a, announcements: a.announcements ?? n.announcements, staff: a.staff ?? n.staff,
+    history: [...n.history.filter((h) => h.t < point.t), point].slice(-300),
+  };
+}
+
+function withPlan(n: LiveState, p: EvacuationPlan): LiveState {
+  const plans = { ...n.plans };
+  // A newer proposal replaces older ones, exactly as the server does.
+  if (p.status === "proposed") for (const o of Object.values(plans)) if (o.kind === p.kind && o.status === "proposed" && o.id !== p.id) plans[o.id] = { ...o, status: "expired" };
+  plans[p.id] = p;
+  return { ...n, plans, previousPlanId: p.kind === "evacuation" && p.status === "completed" ? p.id : n.previousPlanId };
+}
+
+function withStatus(n: LiveState, p: { status: Run["status"]; speed: number }, m: Message): LiveState {
+  const isReset = m.type === "run_status" && p.status === "created" && m.simTimeMs === 0;
+  return isReset ? { ...emptyLive(), run: n.run, seq: m.seq, speed: p.speed, obstacles: n.obstacles } : { ...n, status: p.status, speed: p.speed };
 }
 
 export function reduce(s: LiveState, m: Message): LiveState {
-  const p = m.payload;
-  const n: LiveState = { ...s, seq: Math.max(s.seq, m.seq), simTimeMs: m.simTimeMs };
-  const item = timelineFrom(m.type, p, m.simTimeMs);
-  if (item) n.timeline = note(s, item);
+  const p = m.payload, item = timelineFrom(m.type, p, m.simTimeMs);
+  const n: LiveState = { ...s, seq: Math.max(s.seq, m.seq), simTimeMs: m.simTimeMs, timeline: item ? note(s, item) : s.timeline };
   switch (m.type) {
-    case "snapshot": {
-      const fresh = s.run?.id === p.run.id && m.simTimeMs >= s.simTimeMs ? s : emptyLive();
-      let timeline = fresh.timeline;
-      for (const i of p.incidents as Incident[]) timeline = note({ ...n, timeline }, timelineFrom("incident", i, i.startMs)!);
-      for (const x of p.plans as EvacuationPlan[])
-        if (x.activatedMs !== null) timeline = note({ ...n, timeline }, { ms: x.activatedMs, kind: "decision", text: `Plan ${x.id} active` });
-      for (const x of (p.missed ?? []) as Message[]) {
-        const t = timelineFrom(x.type, x.payload, x.simTimeMs);
-        if (t) timeline = note({ ...n, timeline }, t);
-      }
-      const done = (p.plans as EvacuationPlan[]).filter((x) => x.status === "completed" && x.kind === "evacuation");
-      return {
-        ...n, run: p.run, status: p.status, speed: p.speed, analytics: p.analytics, seq: m.seq, timeline, history: fresh.history,
-        forecasts: Object.fromEntries((p.forecasts as ZoneForecast[]).map((f) => [f.zoneId, f])), alerts: byId(p.alerts),
-        incidents: byId(p.incidents), plans: byId(p.plans), announcements: p.announcements, staff: p.staff, corridorM: p.corridorM,
-        obstacles: p.obstacles, previousPlanId: done.at(-1)?.id ?? null,
-      };
-    }
-    case "risk_update": {
-      const a = p as Analytics;
-      const zones = Object.fromEntries(a.state.zones.map((z) => [z.zoneId, z.densityLocal]));
-      n.analytics = a;
-      n.announcements = a.announcements ?? s.announcements;
-      n.staff = a.staff ?? s.staff;
-      n.history = [...s.history.filter((h) => h.t < m.simTimeMs / 1000), { t: m.simTimeMs / 1000, remaining: a.metrics.remaining, zones }].slice(-300);
-      return n;
-    }
-    case "forecast":
-      n.forecasts = Object.fromEntries((p as ZoneForecast[]).map((f) => [f.zoneId, f]));
-      return n;
-    case "alert":
-      n.alerts = { ...s.alerts, [p.id]: p };
-      return n;
-    case "incident":
-      n.incidents = Array.isArray(p) ? byId(p) : { ...s.incidents, [p.id]: p };
-      return n;
+    case "snapshot": return fromSnapshot(s, n, m);
+    case "risk_update": return withAnalytics(n, p, m.simTimeMs);
+    case "forecast": return { ...n, forecasts: Object.fromEntries((p as ZoneForecast[]).map((f) => [f.zoneId, f])) };
+    case "alert": return { ...n, alerts: { ...s.alerts, [p.id]: p } };
+    case "incident": return { ...n, incidents: Array.isArray(p) ? byId(p) : { ...s.incidents, [p.id]: p } };
     case "plan_proposed":
-    case "plan_active": {
-      const plans = { ...s.plans };
-      // A newer proposal replaces older ones, exactly as the server does.
-      if (p.status === "proposed") for (const o of Object.values(plans)) if (o.kind === p.kind && o.status === "proposed" && o.id !== p.id) plans[o.id] = { ...o, status: "expired" };
-      plans[p.id] = p;
-      n.plans = plans;
-      if (p.kind === "evacuation" && p.status === "completed") n.previousPlanId = p.id;
-      return n;
-    }
+    case "plan_active": return withPlan(n, p);
     case "run_status":
-      if (p.status === "created" && m.simTimeMs === 0) return { ...emptyLive(), run: s.run, seq: m.seq, speed: p.speed, obstacles: s.obstacles };
-      n.status = p.status;
-      n.speed = p.speed;
-      return n;
-    case "heartbeat":
-      n.status = p.status;
-      n.speed = p.speed;
-      return n;
+    case "heartbeat": return withStatus(n, p, m);
   }
   return n;
 }
@@ -126,6 +121,8 @@ export const alertHistory = (s: LiveState): Alert[] =>
 
 /** True for a run that shows people's counts instead of the simulation. Older runs have no source. */
 export const isCounted = (r: Run | null) => (r?.source ?? "simulation") !== "simulation";
+
+export const strategyName = (r: Run) => (isCounted(r) ? "Real counts" : r.strategy === "baseline" ? "Baseline" : "With guidance");
 
 export const HORIZONS = [0, 30, 60, 120];
 export interface Outlook {

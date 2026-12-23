@@ -22,3 +22,12 @@ export const percents = (parts: number[]): number[] => {
   let left = 100, rest = total;
   return parts.map((p) => { const x = rest ? Math.round((left * p) / rest) : 0; left -= x; rest -= p; return x; });
 };
+
+/** Why the form cannot be sent yet, or "". The shares are null when they do not total 100%. */
+export function problemWith(durationMin: number, arrivals: number[] | null, gateShares: number[] | null, gates: { lanes: number; share: number }[], zoneShares: number[] | null): string {
+  if (durationMin < 5 || durationMin > 720) return "The gates must open between 5 minutes and 12 hours before the event starts.";
+  if (!arrivals) return "The four arrival parts must total 100%.";
+  if (!gateShares) return "The people coming to each gate must total 100%.";
+  if (!gates.some((g) => g.lanes && g.share)) return "Open at least one lane.";
+  return zoneShares ? "" : "The people going to each zone must total 100%.";
+}

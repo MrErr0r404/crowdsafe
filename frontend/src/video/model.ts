@@ -1,4 +1,10 @@
 import type { Level } from "../components/ui";
+import type { VideoArea } from "../types";
+
+/** Across and down the picture, 0 to 1. */
+export type Pt = [number, number];
+export interface Draft { corners: Pt[]; zoneId: string; a: string; b: string }
+export interface Doc { id: string; status: string; name: string; createdAt: string; venueName: string; zoneNames: Record<string, string>; areas: VideoArea[]; done: number; samples: Sample[]; error: string }
 
 const ORDER: Level[] = ["green", "yellow", "unknown", "red", "critical"];
 const rank = (l: Level) => ORDER.indexOf(l);

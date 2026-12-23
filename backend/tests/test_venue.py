@@ -5,7 +5,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 from pydantic import ValidationError
 
-from engine.compare.runner import safety_audit
+from engine.plan.audit import safety_audit
 from engine.models import Exit, Venue
 from engine.plan.planner import make_fallback
 from engine.venue.graph import build_graph

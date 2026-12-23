@@ -4,7 +4,7 @@ import asyncio
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from app.api.routes import COOKIE
+from app.api.access import COOKIE
 from app.runs import Client
 from engine.session import CommandError
 

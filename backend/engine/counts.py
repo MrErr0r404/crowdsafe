@@ -4,8 +4,10 @@ from __future__ import annotations
 import csv
 import io
 import re
+from collections.abc import Iterator
 
 import numpy as np
+from pydantic import ValidationError
 
 from .config import CONFIG
 from .models import CrowdState, Run, Thresholds, Venue, ZoneCount, ZoneState
@@ -32,6 +34,67 @@ def _seconds(text: str) -> tuple[float, bool]:
     raise ValueError("write the time as seconds, hh:mm or hh:mm:ss")
 
 
+def _number(row: dict, column: str) -> float | None:
+    if not (v := row.get(column, "")):
+        return None
+    if not re.fullmatch(r"\d{1,6}(\.\d+)?", v):
+        raise ValueError(f"{column} must be a number, 0 or more")
+    return float(v)
+
+
+def _count(row: dict, names: dict[str, set[str]]) -> ZoneCount:
+    zone = names.get(row["zone"].lower(), set())
+    if len(zone) != 1:
+        raise ValueError(f"zone '{row['zone'][:60]}' " + ("matches two zones: use its id" if zone else "is not in this venue"))
+    if not re.fullmatch(r"\d{1,6}", row["count"]):
+        raise ValueError("the count must be a whole number, 0 or more")
+    densest, into, out = (_number(row, k) for k in ("densest_per_m2", "in_per_min", "out_per_min"))
+    try:
+        return ZoneCount(zoneId=min(zone), count=int(row["count"]), densest=densest, inPerMin=into, outPerMin=out)
+    except ValidationError as e:
+        raise ValueError(e.errors()[0]["msg"].removeprefix("Value error, ")) from e
+
+
+def _header(names: list[str] | None) -> list[str]:
+    head = [h.strip().lower() for h in names or []]
+    if not {"time", "zone", "count"} <= set(head) or len(set(head)) < len(head):
+        raise ValueError("The first line must name the columns time, zone and count, each once.")
+    if extra := set(head) - COLUMNS:
+        raise ValueError(f"Unknown column: {sorted(extra)[0] or 'one without a name'}. Use only {', '.join(sorted(COLUMNS))}.")
+    return head
+
+
+class _Clock:
+    """Turns the time column into seconds that keep rising past midnight."""
+
+    def __init__(self):
+        self.day, self.last, self.kind = 0.0, None, None
+
+    def read(self, text: str) -> float:
+        t, is_clock = _seconds(text)
+        if self.kind not in (None, is_clock):
+            raise ValueError("do not mix seconds and clock times")
+        if is_clock and self.last is not None and t < self.last - 43200:
+            self.day += 86400
+        self.kind, self.last = is_clock, t
+        return t + self.day
+
+
+def _rows(lines: csv.DictReader, names: dict[str, set[str]]) -> Iterator[tuple[float, ZoneCount]]:
+    clock, seen = _Clock(), set()
+    for row in lines:
+        if None in row or None in row.values():
+            raise ValueError("the number of values does not match the first line")
+        row = {k: v.strip() for k, v in row.items()}
+        if not any(row.values()):
+            continue
+        t, c = clock.read(row["time"]), _count(row, names)
+        if (t, c.zoneId) in seen:
+            raise ValueError("this zone already has a count at this time")
+        seen.add((t, c.zoneId))
+        yield t, c
+
+
 def read_csv(text: str, venue: Venue) -> list[tuple[float, ZoneCount]]:
     """Rows as (seconds since the first row, count), in time order. Raises ValueError naming the line at fault."""
     lines = csv.DictReader(io.StringIO(text.lstrip("\ufeff"), newline=""), strict=True)
@@ -39,55 +102,20 @@ def read_csv(text: str, venue: Venue) -> list[tuple[float, ZoneCount]]:
     for z in count_zones(venue):
         for k in (z.id, z.name):
             names.setdefault(k.strip().lower(), set()).add(z.id)
-    out, seen, day, last, kind = [], set(), 0.0, None, None
     try:
-        head = [h.strip().lower() for h in lines.fieldnames or []]
-        if not {"time", "zone", "count"} <= set(head) or len(set(head)) < len(head):
-            raise ValueError("The first line must name the columns time, zone and count, each once.")
-        if extra := set(head) - COLUMNS:
-            raise ValueError(f"Unknown column: {sorted(extra)[0] or 'one without a name'}. Use only {', '.join(sorted(COLUMNS))}.")
-        lines.fieldnames = head
-        for row in lines:
-            try:
-                if None in row or None in row.values():
-                    raise ValueError("the number of values does not match the first line")
-                row = {k: v.strip() for k, v in row.items()}
-                if not any(row.values()):
-                    continue
-                t, is_clock = _seconds(row["time"])
-                if kind not in (None, is_clock):
-                    raise ValueError("do not mix seconds and clock times")
-                kind = is_clock
-                if is_clock and last is not None and t < last - 43200:
-                    day += 86400  # past midnight
-                last = t
-                zone = names.get(row["zone"].lower(), set())
-                if len(zone) != 1:
-                    raise ValueError(f"zone '{row['zone'][:60]}' " + ("matches two zones: use its id" if zone else "is not in this venue"))
-                if not re.fullmatch(r"\d{1,6}", row["count"]):
-                    raise ValueError("the count must be a whole number, 0 or more")
-
-                def number(k):
-                    if not (v := row.get(k, "")):
-                        return None
-                    if not re.fullmatch(r"\d{1,6}(\.\d+)?", v):
-                        raise ValueError(f"{k} must be a number, 0 or more")
-                    return float(v)
-                try:
-                    c = ZoneCount(zoneId=min(zone), count=int(row["count"]), densest=number("densest_per_m2"),
-                                  inPerMin=number("in_per_min"), outPerMin=number("out_per_min"))
-                except ValueError as e:
-                    raise ValueError(e.errors()[0]["msg"].removeprefix("Value error, ") if hasattr(e, "errors") else str(e)) from e
-                if (t + day, c.zoneId) in seen:
-                    raise ValueError("this zone already has a count at this time")
-                seen.add((t + day, c.zoneId))
-                out.append((t + day, c))
-            except ValueError as e:
-                raise ValueError(f"Line {lines.line_num}: {e}.") from e
-            if len(out) > CFG["maxRows"]:
-                raise ValueError(f"The file has more than {CFG['maxRows']} rows.")
+        lines.fieldnames = _header(lines.fieldnames)
+        out = []
+        try:
+            for row in _rows(lines, names):
+                out.append(row)
+                if len(out) > CFG["maxRows"]:
+                    break
+        except ValueError as e:
+            raise ValueError(f"Line {lines.line_num}: {e}.") from e
     except csv.Error as e:
         raise ValueError(f"Line {lines.line_num}: this is not a valid CSV file.") from e
+    if len(out) > CFG["maxRows"]:
+        raise ValueError(f"The file has more than {CFG['maxRows']} rows.")
     if not out:
         raise ValueError("The file has no counts.")
     out.sort(key=lambda r: r[0])

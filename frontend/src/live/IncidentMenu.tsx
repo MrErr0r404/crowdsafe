@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { post, put } from "../api";
-import type { P } from "../components/MapCanvas";
+import type { P } from "../zones";
 import { can, Dialog } from "../components/ui";
 import { useStore } from "../store";
 import type { ExitState, Incident, Venue } from "../types";

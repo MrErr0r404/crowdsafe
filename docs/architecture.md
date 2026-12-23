@@ -20,8 +20,8 @@ flowchart TD
 ```
 
 - `engine/monitor.py` holds what every data source shares: risk, forecast, alerts and audit entries. A `Source` gives it zone totals. There are two: the simulation, and `engine/counts.py` for hand counts and CSV files.
-- `engine/session.py` adds plans and guidance on top, for simulated runs only. The live worker, sandbox and comparison runner all use it, so they cannot drift apart.
-- `engine/models.py` is the source of truth for data. `backend/scripts/export_types.py` generates `frontend/src/types.ts`.
+- `engine/session.py` adds plans and guidance on top, for simulated runs only. `engine/commands.py` holds what an operator can do besides deciding on plans. The live worker, sandbox and comparison runner all use it, so they cannot drift apart.
+- `engine/models/` is the source of truth for data. `backend/scripts/export_types.py` generates `frontend/src/types.ts`.
 - The only way guidance reaches simulated people is `RunSession._activate`, which runs after a decision.
 - Operator commands go to the worker and come back with a result. The API stores audit entries before it answers.
 - `engine/video.py` is a second source of `CrowdState`. It counts people once a second in a recorded video and uses the same risk engine and forecast. It does not feed live runs, plans or alerts.

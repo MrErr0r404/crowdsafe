@@ -9,7 +9,8 @@ from scipy.spatial import cKDTree
 
 from engine.kernels import neighbours
 from engine.models import Scenario
-from engine.sim.simulation import ARRIVING, DT, MIN_SPEED, PENDING, RHO_MAX, Simulation, weidmann
+from engine.sim.common import ARRIVING, DT, MIN_SPEED, PENDING, RHO_MAX, weidmann
+from engine.sim.simulation import Simulation
 
 slow = pytest.mark.skipif(os.environ.get("NUMBA_DISABLE_JIT") == "1", reason="full-size run needs compiled kernels")
 
@@ -127,7 +128,7 @@ def test_same_seed_same_run_other_seed_differs():
         run(s, 40)
         return s.x, s.y, s.state
     a, b, c = final(7), final(7), final(8)
-    assert all(np.array_equal(p, q) for p, q in zip(a, b))
+    assert all(np.array_equal(p, q) for p, q in zip(a, b, strict=True))
     assert not np.array_equal(a[0], c[0])
 
 

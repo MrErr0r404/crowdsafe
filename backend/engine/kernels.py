@@ -72,16 +72,9 @@ def descent(walk, dist):
 
 
 @njit(cache=True)
-def neighbours(x, y, r, hx, hy, speed, spacing, w, h):
-    """Uniform 1 m cell list over the given people.
-
-    Returns the number of people within 1 m (self included), the number in the half-disc ahead, the
-    number heading the opposite way, a separation push in metres, and contact with someone directly
-    ahead: 0 none, 1 walking the same way, 2 standing still or coming the other way. For contact 1,
-    pace is the speed of the slowest such person.
-    """
+def _cell_list(x, y, cols, rows):
+    """People sorted by 1 m cell: those in cell c are order[start[c]:start[c + 1]]."""
     n = len(x)
-    cols, rows = int(w) + 2, int(h) + 2
     start = np.zeros(cols * rows + 1, dtype=np.int64)
     cell = np.empty(n, dtype=np.int64)
     for i in range(n):
@@ -94,6 +87,21 @@ def neighbours(x, y, r, hx, hy, speed, spacing, w, h):
     for i in range(n):
         order[fill[cell[i]]] = i
         fill[cell[i]] += 1
+    return start, order
+
+
+@njit(cache=True)
+def neighbours(x, y, r, hx, hy, speed, spacing, w, h):
+    """Uniform 1 m cell list over the given people.
+
+    Returns the number of people within 1 m (self included), the number in the half-disc ahead, the
+    number heading the opposite way, a separation push in metres, and contact with someone directly
+    ahead: 0 none, 1 walking the same way, 2 standing still or coming the other way. For contact 1,
+    pace is the speed of the slowest such person.
+    """
+    n = len(x)
+    cols, rows = int(w) + 2, int(h) + 2
+    start, order = _cell_list(x, y, cols, rows)
     total = np.ones(n)
     ahead = np.full(n, 0.5)
     opposed = np.zeros(n)

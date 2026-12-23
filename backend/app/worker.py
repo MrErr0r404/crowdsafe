@@ -10,7 +10,7 @@ from engine.compare.runner import fork
 from engine.counts import CountSession
 from engine.models import Run, Scenario, Thresholds, Venue, ZoneCount
 from engine.session import CommandError, RunSession
-from engine.sim.simulation import DT
+from engine.sim.common import DT
 
 SPEEDS = (1, 2, 5)
 

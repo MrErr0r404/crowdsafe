@@ -1,4 +1,4 @@
-"""Paired baseline-vs-optimized runs, the what-if sandbox and the pre-event safety audit."""
+"""Paired baseline-vs-optimized runs and the what-if sandbox."""
 from __future__ import annotations
 
 import pickle
@@ -8,10 +8,8 @@ from typing import Any
 from .. import ENGINE_VERSION
 from ..config import CONFIG
 from ..models import Metrics, Run, Scenario, Thresholds, Venue
-from ..plan.planner import PlanContext, evaluate, make_plan
+from ..plan.planner import evaluate
 from ..session import CommandError, RunSession
-from ..venue.graph import build_graph
-from ..venue.grid import build_grid
 
 METRICS = {  # name -> lower is better
     "evacuationTimeSec": True, "t95Sec": True, "peakLocalDensity": True, "personSecRed": True, "personSecCritical": True,
@@ -133,94 +131,3 @@ def run_fork(blob: bytes, action: dict, horizon: float = 120) -> dict:
                 peakDensity=m1.peakLocalDensity, personSecRed=round(m1.personSecRed - m0.personSecRed),
                 personSecCritical=round(m1.personSecCritical - m0.personSecCritical), levels=levels, series=series,
                 outsideQueue=s.sim.outside_queue(), remainingClearanceSec=eta, hadActivePlan=active is not None)
-
-
-# ---------- pre-event safety audit ----------
-def safety_audit(venue: Venue, people: int | None = None, target: float | None = None) -> dict:
-    """Exit capacity check plus a test that removes each exit in turn. Uses the planner's queue model."""
-    cfg = CONFIG["audit"]
-    target = target or cfg["targetClearanceSec"]
-    grid = build_grid(venue)
-    graph = build_graph(venue, grid)
-    caps = {e.id: (e.capacityPerMin if e.status in ("open", "restricted") else 0.0) for e in venue.exits}
-    full = {z.id: z.capacity or int(z.areaM2) for z in venue.zones if z.id in grid.zone_ids}
-    people = people or sum(full.values())
-    scale = people / max(sum(full.values()), 1)
-    counts = {z: round(n * scale) for z, n in full.items()}
-    names = {o.id: o.name for o in [*venue.zones, *venue.exits]}
-    findings = []
-
-    def add(result, title, detail, fix="", ids=()):
-        findings.append(dict(result=result, title=title, detail=detail, fix=fix, objectIds=list(ids)))
-
-    def grade(sec):
-        return "fail" if sec is None or sec > target else "warning" if sec > target * cfg["warnMargin"] else "pass"
-
-    def ctx(c):
-        return PlanContext(venue, grid, graph, counts, {}, c, compliance=1.0)
-
-    def clearance(c):
-        draft = make_plan(ctx(c))
-        if draft is None or draft.violations and any("no safe route" in v for v in draft.violations):
-            return None, draft
-        return draft.evaluation.eta, draft
-
-    total = sum(caps.values())
-    ideal = people / total * 60 if total else None
-    base, draft = clearance(caps)
-    unguided = evaluate(ctx(caps), None).eta if total else None
-
-    def t(sec):
-        return "never" if sec is None else f"{sec / 60:.1f} min"
-
-    need = people / (target / 60)
-    add(grade(ideal), "Exit capacity", f"{total:.0f} people/min for {people} people: {t(ideal)} at best, target {t(target)}.",
-        "" if grade(ideal) == "pass" else f"Add about {max(0, need / cfg['warnMargin'] - total) / 60:.1f} m of clear exit "
-                                          f"width, or admit at most {int(total * target / 60 * cfg['warnMargin'])} people.")
-    add(grade(base), "Guided clearance", f"About {t(base)} with guidance and {t(unguided)} without.",
-        "" if grade(base) == "pass" else "Reduce the crowd or widen the exits that finish last.")
-    routes = []
-    if draft:
-        from ..plan.planner import _travel
-        for a in draft.assignments:
-            path = _travel(ctx(caps), a.exitId, False)[1].get(a.zoneId, [])
-            points = [(graph.nodes[n]["widthM"], n) for n in path if graph.nodes[n]["kind"] != "zone"]
-            if points:
-                w, n = min(points)
-                routes.append(dict(zoneId=a.zoneId, exitId=a.exitId, share=a.share, narrowestM=round(w, 1),
-                                   at=names.get(n, "opening between " + " and ".join(names[p] for p in n.split(":")[1:3])
-                                                if n.startswith("j:") else n)))
-        for r in routes:
-            exit_w = next(e.widthM for e in venue.exits if e.id == r["exitId"])
-            if r["narrowestM"] < exit_w:
-                add("warning", "Bottleneck before an exit", f"{r['at']} is {r['narrowestM']} m wide; {names[r['exitId']]} "
-                    f"is {exit_w:g} m.", "Widen the opening or move the barrier.", [r["zoneId"], r["exitId"]])
-    removal = []
-    for e in venue.exits:
-        if caps[e.id] <= 0:
-            continue
-        sec, _ = clearance({**caps, e.id: 0.0})
-        removal.append(dict(exitId=e.id, name=e.name, clearanceSec=sec, extraSec=None if sec is None or base is None else
-                            round(sec - base, 1), result=grade(sec)))
-    removal.sort(key=lambda r: -(float("inf") if r["extraSec"] is None else r["extraSec"]))
-    for i, r in enumerate(removal):
-        detail = "Some people could not leave at all." if r["clearanceSec"] is None else \
-            f"Clearance becomes {t(r['clearanceSec'])}, {r['extraSec']:.0f} s longer."
-        add(r["result"], f"Without {r['name']}", detail + (" This is the most critical exit." if i == 0 else ""),
-            "" if r["result"] == "pass" else "Keep this exit staffed and clear, and prepare a reserve exit.", [r["exitId"]])
-    sf = graph.edge_subgraph([(a, b) for a, b, d in graph.edges(data=True) if d["stepFree"]])
-    import networkx as nx
-    ok = [e.id for e in venue.exits if e.stepFree and caps[e.id] > 0 and e.id in sf]
-    for z in full:
-        if z not in sf or not any(nx.has_path(sf, z, x) for x in ok):
-            add("fail", "No step-free route", f"{names[z]} has no step-free route to an open exit.",
-                "Add a ramp, or plan assisted evacuation from this zone.", [z])
-    if not any(z.type == "assistance" for z in venue.zones):
-        add("warning", "No assistance point", "Visitors who need help have no marked place to wait.", "Mark an assistance point.")
-    if venue.fallbackPlan is None:
-        add("warning", "No approved fallback plan", "A static plan is used if live planning fails.",
-            "A supervisor should review and approve one.")
-    worst = "fail" if any(f["result"] == "fail" for f in findings) else \
-        "warning" if any(f["result"] == "warning" for f in findings) else "pass"
-    return dict(result=worst, people=people, targetSec=target, capacityPerMin=total, idealClearanceSec=ideal,
-                guidedClearanceSec=base, unguidedClearanceSec=unguided, exitRemoval=removal, routes=routes, findings=findings)

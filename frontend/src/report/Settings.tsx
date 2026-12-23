@@ -3,6 +3,7 @@ import { get, put } from "../api";
 import { can, Failed, LEVEL_TEXT, LevelTag, Loading, useLoad, type Level } from "../components/ui";
 import { useStore } from "../store";
 import type { LevelBands, Thresholds, Venue } from "../types";
+import { openZones } from "../zones";
 
 type Use = "moving" | "standing";
 interface Doc { current: Thresholds; defaults: Thresholds; history: { version: number; user: string; reason: string; createdAt: string }[] }
@@ -42,7 +43,7 @@ function Form({ doc, reload }: { doc: Doc; reload: () => void }) {
         {overrides.flatMap(([id, o]) => (Object.keys(o) as Use[]).map((u) => row(`${names[id] ?? id}, ${u}`, o[u]!, (b) => setV({ ...v, zoneOverrides: { ...v.zoneOverrides, [id]: { ...o, [u]: b } } as any }),
           <button type="button" disabled={off} onClick={() => { const left: any = { ...o }; delete left[u]; const all: any = { ...v.zoneOverrides, [id]: left }; if (!Object.keys(left).length) delete all[id]; setV({ ...v, zoneOverrides: all }); }}>Remove</button>)))}
       </tbody></table>
-      <div className="row"><label>Zone with its own thresholds <select value={zone} disabled={off} onChange={(e) => setZone(e.target.value)}><option value="">Choose</option>{venue.data?.zones.filter((z) => z.type !== "stage" && z.type !== "restricted").map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}</select></label>
+      <div className="row"><label>Zone with its own thresholds <select value={zone} disabled={off} onChange={(e) => setZone(e.target.value)}><option value="">Choose</option>{openZones(venue.data).map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}</select></label>
         <button type="button" disabled={off || !zone} onClick={() => setV({ ...v, zoneOverrides: { ...v.zoneOverrides, [`${venueId}/${zone}`]: { moving: v.moving, standing: v.standing } } as any })}>Add zone</button></div>
       <label>Reason for the change<input required minLength={5} maxLength={500} disabled={off} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
       <div className="buttons"><button className="primary" disabled={off}>Save thresholds</button><button type="button" disabled={off} onClick={() => setV({ ...doc.defaults, version: v.version })}>Load the defaults</button></div>

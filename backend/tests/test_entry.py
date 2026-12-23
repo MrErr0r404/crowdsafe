@@ -9,7 +9,8 @@ from engine.config import default_thresholds
 from engine.models import EntryPlan, Scenario
 from engine.plan.entry import busiest_window, plan_entry, simulate_entry
 from engine.session import CommandError
-from engine.sim.simulation import PENDING, Simulation
+from engine.sim.common import PENDING
+from engine.sim.simulation import Simulation
 
 LATE = [1, 1, 3, 3]  # 75% come in the second half
 

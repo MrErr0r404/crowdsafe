@@ -64,8 +64,8 @@ def model():
 
 
 def setup():
-    if sys.version_info < (3, 11):
-        sys.exit("CrowdSafe needs Python 3.11 or newer.")
+    if sys.version_info < (3, 12):
+        sys.exit("CrowdSafe needs Python 3.12 or newer.")
     if not PY.exists():
         print("Creating the Python environment", flush=True)
         subprocess.check_call([sys.executable, "-m", "venv", str(VENV)])

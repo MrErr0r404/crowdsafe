@@ -24,7 +24,7 @@ labels = loadmat(folder / "mall_gt.mat")["frame"]
 heads = [labels[0, f - 1]["loc"][0, 0] for f in frames]
 truth, found, right = np.array([len(h) for h in heads]), [], 0
 detect = Detector()
-for f, h in zip(frames, heads):
+for f, h in zip(frames, heads, strict=True):
     b = detect.boxes(cv2.imread(str(folder / f"frames/seq_{f:06d}.jpg")))
     top = np.c_[b[:, 0] + b[:, 2] / 2, b[:, 1] + b[:, 3] * .08]
     # Right if a labelled head is within 0.6 box widths of the top of the box. Each head counts once.

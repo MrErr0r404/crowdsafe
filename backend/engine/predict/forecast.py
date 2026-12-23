@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import deque
+from itertools import pairwise
 
 import numpy as np
 
@@ -36,7 +37,7 @@ class Predictor:
             seen = t - z.dataAgeSec  # an old count seen again is not new evidence
             if z.confidence and (not h or seen > h[-1][0]):
                 h.append((seen, z.densityLocal))
-            slope = theil_sen(*zip(*h)) if len(h) >= self.min_samples else 0.0
+            slope = theil_sen(*zip(*h, strict=True)) if len(h) >= self.min_samples else 0.0
             # A door that has just closed stops counting towards the expected outflow.
             lost = sum(max(0.0, exits[e].flowPerMin - exits[e].capacityPerMin)
                        for e in self.exits_of.get(z.zoneId, []) if e in exits)
@@ -62,7 +63,7 @@ class Predictor:
                     low=round(max(min(trend, flow) - 0.25 * gap, 0), 2),
                     high=round(min(high + 0.25 * gap, CFG["densityCap"]), 2), level=density_level(high, bands[z.zoneId])))
             eta = None
-            for (t0, d0), (t1, d1) in zip(warn, warn[1:]):
+            for (t0, d0), (t1, d1) in pairwise(warn):
                 if d0 >= red:
                     eta = t0
                     break

@@ -3,6 +3,7 @@ import { get, post } from "../api";
 import { can } from "../components/ui";
 import { useStore } from "../store";
 import type { Run, Venue } from "../types";
+import { openZones } from "../zones";
 
 /** Starts a run from real counts: typed in, or read from a CSV file. */
 export default function CountStarter() {
@@ -20,7 +21,7 @@ export default function CountStarter() {
   };
   const example = () => get<Venue>(`/venues/${venueId}`).then((v) => {
     const quote = (s: string) => `"${s.replace(/"/g, '""')}"`;
-    const zones = v.zones.filter((z) => z.type !== "stage" && z.type !== "restricted");
+    const zones = openZones(v);
     // Fills from 1 to 3.4 people/m² in the first zone and stays calm elsewhere.
     const rows = [0, 1, 2, 3, 4].flatMap((m) => zones.map((z, i) => [m * 60, quote(z.name), Math.round(z.areaM2 * (i ? 0.5 : 1 + m * 0.6)), i ? "" : (1.4 + m * 0.7).toFixed(1)].join(",")));
     const url = URL.createObjectURL(new Blob([["time,zone,count,densest_per_m2", ...rows].join("\r\n")], { type: "text/csv" }));

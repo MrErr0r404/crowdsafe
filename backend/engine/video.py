@@ -53,7 +53,7 @@ class Detector:
                 whole = (b[:, 0] >= x + 4) if x else (b[:, 0] + b[:, 2] <= tw - 4)
                 whole &= (b[:, 1] >= y + 4) if y else (b[:, 1] + b[:, 3] <= th - 4)
                 parts.append((b[whole], s[whole]))
-        box, score = (np.concatenate(p) for p in zip(*parts))
+        box, score = (np.concatenate(p) for p in zip(*parts, strict=True))
         keep = np.array(cv2.dnn.NMSBoxes(box.tolist(), score.astype(float).tolist(), CFG["minScore"], CFG["overlap"]), int)
         return box[keep.reshape(-1)]
 
@@ -129,7 +129,7 @@ def count(path: str, venue: Venue, areas: list[VideoArea], thresholds: Threshold
         size = (img.shape[1], img.shape[0])
         pts = detect(img) / size if ok else np.empty((0, 2))
         zones = []
-        for a, m, last in zip(areas, maps, recent):
+        for a, m, last in zip(areas, maps, recent, strict=True):
             if not ok:
                 last.clear()
             else:
@@ -148,4 +148,4 @@ def count(path: str, venue: Venue, areas: list[VideoArea], thresholds: Threshold
         yield dict(t=round(t, 1), done=done, people=np.round(pts, 4).tolist(), zones=[
             dict(zoneId=z.zoneId, count=last[-1][0] if ok else None, density=z.densityLocal if ok else None, level=r.level, reasons=[x.text for x in r.reasons],
                  timeToRedSec=r.timeToRedSec if r.level != "unknown" else None)
-            for z, r, last in zip(zones, risk.update(state, bands, fc), recent)])
+            for z, r, last in zip(zones, risk.update(state, bands, fc), recent, strict=True)])

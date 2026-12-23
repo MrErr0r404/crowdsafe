@@ -4,24 +4,26 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(method: string, path: string, body?: unknown, once = false): Promise<T> {
-  const headers: Record<string, string> = {};
-  const isForm = body instanceof FormData;
-  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
-  if (once) headers["Idempotency-Key"] = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
-  const init: RequestInit = { method, headers, body: isForm ? body : body === undefined ? undefined : JSON.stringify(body) };
-  let res: Response;
+/** One retry for a dropped connection, only when repeating the request is safe. */
+async function send(url: string, init: RequestInit, repeatable: boolean): Promise<Response> {
   try {
-    res = await fetch(`/api/v1${path}`, init);
+    return await fetch(url, init);
   } catch {
-    try {
-      // One retry for a dropped connection, only when repeating the request is safe.
-      if (!once && method !== "GET") throw new Error();
-      res = await fetch(`/api/v1${path}`, init);
-    } catch {
-      throw new ApiError("OFFLINE", "The server cannot be reached. Check that CrowdSafe is running.", 0);
-    }
+    if (repeatable) try { return await fetch(url, init); } catch { /* still offline */ }
+    throw new ApiError("OFFLINE", "The server cannot be reached. Check that CrowdSafe is running.", 0);
   }
+}
+
+function request(method: string, body: unknown, once: boolean): RequestInit {
+  const headers: Record<string, string> = {};
+  if (once) headers["Idempotency-Key"] = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+  if (body === undefined || body instanceof FormData) return { method, headers, body };
+  headers["Content-Type"] = "application/json";
+  return { method, headers, body: JSON.stringify(body) };
+}
+
+export async function api<T>(method: string, path: string, body?: unknown, once = false): Promise<T> {
+  const res = await send(`/api/v1${path}`, request(method, body, once), once || method === "GET");
   const data = res.headers.get("content-type")?.includes("json") ? await res.json() : null;
   if (!res.ok) throw new ApiError(data?.code ?? "HTTP_ERROR", data?.message ?? `Request failed (${res.status}).`, res.status, data?.details);
   return data as T;

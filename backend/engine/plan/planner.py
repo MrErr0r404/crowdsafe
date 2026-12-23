@@ -17,7 +17,7 @@ from shapely.geometry import Polygon
 from ..config import CONFIG
 from ..kernels import dijkstra
 from ..models import Assignment, ExitLoad, FallbackPlan, Venue
-from ..sim.simulation import HAZARD_COST, simplify, weidmann
+from ..sim.common import HAZARD_COST, simplify, weidmann
 from ..venue.graph import build_graph
 from ..venue.grid import CELL, Grid, build_grid
 
@@ -123,6 +123,11 @@ def _travel(ctx: PlanContext, exit_id: str, rm: bool, queue: dict[str, float] | 
     if queue is None:
         ctx._cache[key] = result
     return result
+
+
+def walk_paths(ctx: PlanContext, exit_id: str) -> dict[str, list[str]]:
+    """The nodes passed on the way to one exit, from every node."""
+    return _travel(ctx, exit_id, False)[1]
 
 
 def _unguided(ctx, zone, rm, speed=1.0) -> list[tuple[str | None, float, float]]:
@@ -255,11 +260,11 @@ def _assign(ctx: PlanContext, queue: dict[str, float]):
         if rows:
             slots = [chosen[i] for i in rows]
             walk = np.array([[min(cohorts[i][5].get(e, 1e6), 1e6) for e in slots] for i in rows])
-            for r, c in zip(*linear_sum_assignment(walk)):
+            for r, c in zip(*linear_sum_assignment(walk), strict=True):
                 chosen[rows[r]] = slots[c]
     tally: dict[str, dict[str, float]] = {}
     load: dict[str, float] = {}
-    for (_, z, _, rm, size, _), e in zip(cohorts, chosen):
+    for (_, z, _, rm, size, _), e in zip(cohorts, chosen, strict=True):
         tally.setdefault(z, {})[e] = tally.get(z, {}).get(e, 0) + size
         for node in tt[e, rm][1][z]:
             if ctx.graph.nodes[node]["kind"] == "junction":
@@ -312,7 +317,7 @@ def finish_plan(ctx: PlanContext, shares: Shares, phased: bool = False) -> PlanD
     for z, n in ctx.counts.items():
         if n and z not in shares and z in ctx.graph:
             violations.append(f"{names[z]} has no safe route to an open exit.")
-    for z, parts in shares.items():
+    for parts in shares.values():
         for e in parts:
             if ctx.capacity.get(e, 0) <= 0:
                 violations.append(f"{names[e]} is not available.")
