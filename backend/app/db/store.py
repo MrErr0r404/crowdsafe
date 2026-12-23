@@ -90,6 +90,14 @@ class ComparisonRow(Base):
     doc = Column(JSON, nullable=False)
 
 
+class VideoRow(Base):
+    """Counts from a recorded video. The video itself is never kept."""
+    __tablename__ = "videos"
+    id = Column(String(64), primary_key=True)
+    created_at = Column(String(40), nullable=False)
+    doc = Column(JSON, nullable=False)
+
+
 class ThresholdRow(Base):
     __tablename__ = "thresholds"
     version = Column(Integer, primary_key=True, autoincrement=False)

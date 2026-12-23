@@ -241,6 +241,23 @@ class CrowdState(Model):
     exited: int = 0
 
 
+class VideoArea(Model):
+    """A rectangle of floor seen by a camera, marked on the picture and measured on the ground."""
+    zoneId: str
+    corners: list[tuple[Share, Share]] = Field(min_length=4, max_length=4, description="In order around the area; 0 to 1 across the picture")
+    sideAM: float = Field(ge=1, le=200, description="Metres from corner 1 to corner 2")
+    sideBM: float = Field(ge=1, le=200, description="Metres from corner 2 to corner 3")
+
+    @model_validator(mode="after")
+    def _convex(self):
+        c = self.corners
+        turn = [(c[(i + 1) % 4][0] - c[i][0]) * (c[(i + 2) % 4][1] - c[(i + 1) % 4][1]) -
+                (c[(i + 1) % 4][1] - c[i][1]) * (c[(i + 2) % 4][0] - c[(i + 1) % 4][0]) for i in range(4)]
+        if not (all(t > 1e-5 for t in turn) or all(t < -1e-5 for t in turn)):
+            raise ValueError("mark the four corners in order around the area, without crossing lines")
+        return self
+
+
 class Reason(Model):
     code: ReasonCode
     value: float | None = None

@@ -38,6 +38,14 @@
 - The time range assumes full compliance at the low end, and 60% compliance, 80% exit flow and 80% walking speed at the high end.
 - A plan is rejected if a whole zone's average would reach critical. Dense queues at exits are normal and do not reject a plan.
 
+## Video counting
+
+- The camera does not move, and each marked area is a flat rectangle of floor with correctly measured sides.
+- A person stands where the bottom of their box is. If their legs are hidden, they are placed too far from the camera.
+- Risk uses the median of the last 5 samples, one per second, so a level reacts about 2 s late. The count shown is the one for that second.
+- Walking speed and flow in and out are not measured. They add nothing to the score, so video risk rests on density and its trend.
+- The detector's confidence is fixed at 0.8. A blank or covered picture gives "Unknown", but a blurred or badly lit one does not.
+
 ## Needs calibration before any real use
 
 Density levels, score weights, replan limits, 48 people/m/min on steps, compliance, group share, reaction delay, reduced-mobility speed, hotspot size of 10 people, and every value in `backend/engine/config/defaults.json`. A qualified crowd-safety professional must review them.

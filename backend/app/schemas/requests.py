@@ -3,7 +3,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from engine.models import IncidentType, LevelBands, Model, Point
+from engine.models import IncidentType, LevelBands, Model, Point, VideoArea
 
 
 class Login(Model):
@@ -106,3 +106,8 @@ class ThresholdUpdate(Model):
     standing: LevelBands
     zoneOverrides: dict[str, dict[Literal["moving", "standing"], LevelBands]] = {}
     reason: str = Field(min_length=5, max_length=500)
+
+
+class VideoCreate(Model):
+    venueId: str
+    areas: list[VideoArea] = Field(min_length=1, max_length=8)

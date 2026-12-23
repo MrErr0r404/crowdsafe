@@ -4,6 +4,7 @@ frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 data/
+models/
 __pycache__/
 .pytest_cache/
 .hypothesis/

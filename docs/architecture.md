@@ -23,7 +23,9 @@ flowchart TD
 - `engine/models.py` is the source of truth for data. `backend/scripts/export_types.py` generates `frontend/src/types.ts`.
 - The only way guidance reaches simulated people is `RunSession._activate`, which runs after a decision.
 - Operator commands go to the worker and come back with a result. The API stores audit entries before it answers.
-- A future video or sensor source needs to produce `CrowdState`. Risk, forecasts and alerts use nothing else.
+- `engine/video.py` is a second source of `CrowdState`. It counts people once a second in a recorded video and uses the same risk engine and forecast. It does not feed live runs, plans or alerts.
+- Each video is decoded in its own process, so a broken file cannot stop the API or a live run.
+- A sensor source would also need to produce only `CrowdState`.
 
 ## Decision flow
 

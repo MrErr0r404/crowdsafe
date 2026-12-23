@@ -21,8 +21,9 @@ from sqlalchemy import func, select
 from starlette.exceptions import HTTPException
 
 from app.api.routes import router
-from app.db.store import AuditRow, ComparisonRow, EventRow, RunRow, ScenarioRow, Store, VenueRow
+from app.db.store import AuditRow, ComparisonRow, EventRow, RunRow, ScenarioRow, Store, VenueRow, VideoRow
 from app.runs import RunManager
+from app.videos import VideoJobs
 from app.ws.live import router as ws_router
 from engine import ENGINE_VERSION
 from engine.models import Scenario, Venue
@@ -90,12 +91,17 @@ def create_app(data: Path | None = None, demo: bool | None = None, database: str
             for c in s.scalars(select(ComparisonRow)):
                 if c.doc["status"] == "running":
                     c.doc = dict(c.doc, status="failed", error="The server stopped during this comparison.")
+            for c in s.scalars(select(VideoRow)):
+                if c.doc["status"] == "running":
+                    c.doc = dict(c.doc, status="failed", error="The server stopped during this count.")
         app.state.runs = RunManager(app.state.store, data)
+        app.state.videos = VideoJobs(app.state.store, data)
         app.state.comparisons, app.state.tasks = {}, set()
         yield
         for t in app.state.tasks:
             t.cancel()
         app.state.runs.shutdown()
+        app.state.videos.shutdown()
         app.state.store.engine.dispose()
 
     handler = logging.StreamHandler(sys.stderr)
@@ -123,7 +129,7 @@ def create_app(data: Path | None = None, demo: bool | None = None, database: str
         res.headers["X-Request-ID"] = request_id.get()
         res.headers["X-Content-Type-Options"] = "nosniff"
         res.headers["Referrer-Policy"] = "no-referrer"
-        res.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' "
+        res.headers.setdefault("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; media-src blob:; style-src 'self' "
                                "'unsafe-inline'; connect-src 'self' ws: wss:; frame-ancestors 'none'")
         if request.url.path.startswith("/api"):
             log.info("request", extra=dict(path=f"{request.method} {request.url.path}", status=res.status_code,

@@ -25,6 +25,12 @@ PY = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 FRONT = ROOT / "frontend"
 
 
+# YOLOX-S from Megvii, Apache 2.0. The hash makes sure this exact file is used.
+MODEL = ROOT / "models/yolox_s.onnx"
+MODEL_URL = "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx"
+MODEL_SHA256 = "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
+
+
 def digest(*files):
     h = hashlib.sha256()
     for f in files:
@@ -39,6 +45,24 @@ def once(stamp: Path, key: str, work):
         stamp.write_text(key)
 
 
+def model():
+    """Fetch the person detector for video counting. Everything else works without it."""
+    if MODEL.exists():
+        return
+    print("Downloading the person detector for video counting (36 MB)", flush=True)
+    try:
+        with urllib.request.urlopen(MODEL_URL, timeout=60) as r:
+            data = r.read()
+        if hashlib.sha256(data).hexdigest() != MODEL_SHA256:
+            raise OSError("the downloaded file is not the expected one")
+        MODEL.parent.mkdir(exist_ok=True)
+        part = MODEL.with_suffix(".part")
+        part.write_bytes(data)
+        part.replace(MODEL)
+    except OSError as e:
+        print(f"Video counting is off until the next start: {e}", flush=True)
+
+
 def setup():
     if sys.version_info < (3, 11):
         sys.exit("CrowdSafe needs Python 3.11 or newer.")
@@ -51,6 +75,7 @@ def setup():
         print("Installing Python packages", flush=True)
         subprocess.check_call([str(PY), "-m", "pip", "install", "-q", "--disable-pip-version-check", "-r", str(req)])
     once(VENV / ".crowdsafe", digest(req, ROOT / "backend/requirements.txt"), pip)
+    model()
 
     npm = shutil.which("npm")
     sources = sorted(p for p in [*(FRONT / "src").rglob("*"), FRONT / "index.html", FRONT / "package-lock.json"] if p.is_file())

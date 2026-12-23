@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { commit, redo, rescale, scaleFrom, snap, start, undo, type P } from "./editor/geometry";
 import { clock, emptyLive, parseFrame, planWith, reduce, sortedAlerts, type Message } from "./live/model";
 import type { Venue } from "./types";
+import { changes, sampleAt, type Sample } from "./video/model";
 
 const msg = (type: string, payload: unknown, ms = 1000, seq = 1): Message => ({ type, seq, simTimeMs: ms, payload });
 const plan = (id: string, status: string, extra = {}) => ({ id, kind: "evacuation", version: Number(id.slice(1)), status, assignments: [], activatedMs: null, ...extra });
@@ -77,4 +78,14 @@ describe("live state", () => {
     expect([s.run?.id, Object.keys(s.plans).length, s.timeline.length]).toEqual(["r", 0, 0]);
   });
   it("formats run time", () => expect(clock(65_000)).toBe("1:05"));
+});
+
+describe("video count", () => {
+  const sample = (t: number, level: string) => ({ t, people: [], zones: [{ zoneId: "w", level }] }) as unknown as Sample;
+  const s = [sample(0, "green"), sample(1, "yellow"), sample(2, "yellow"), sample(3, "green")];
+  it("finds the counts that belong to a moment", () => {
+    expect([0, 1.9, 2, 99].map((t) => sampleAt(s, t)!.t)).toEqual([0, 1, 2, 3]);
+    expect(sampleAt([], 1)).toBeUndefined();
+  });
+  it("lists level changes only", () => expect(changes(s).map((c) => [c.t, c.zone.level, c.worse])).toEqual([[1, "yellow", true], [3, "green", false]]));
 });

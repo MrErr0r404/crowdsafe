@@ -3,7 +3,7 @@ import { emptyLive, parseFrame, reduce, type Frame, type LiveState, type Message
 import type { Venue } from "./types";
 
 export type Role = "viewer" | "operator" | "supervisor";
-export type Screen = "editor" | "audit" | "live" | "sandbox" | "compare" | "replay" | "settings";
+export type Screen = "editor" | "audit" | "live" | "sandbox" | "video" | "compare" | "replay" | "settings";
 export type Palette = "standard" | "safe";
 export interface Layers { blueprint: boolean; heat: boolean; people: boolean; zones: boolean; routes: boolean; hazards: boolean; staff: boolean }
 type Link = "idle" | "connecting" | "open" | "lost";
@@ -28,7 +28,7 @@ interface State {
   closeRun: () => void;
 }
 
-const SCREENS: Screen[] = ["editor", "audit", "live", "sandbox", "compare", "replay", "settings"];
+const SCREENS: Screen[] = ["editor", "audit", "live", "sandbox", "video", "compare", "replay", "settings"];
 const fromHash = (): Screen => (SCREENS.includes(location.hash.slice(2) as Screen) ? (location.hash.slice(2) as Screen) : "live");
 const saved = <T,>(k: string, d: T): T => {
   try { return JSON.parse(localStorage.getItem(k) ?? "null") ?? d; } catch { return d; }

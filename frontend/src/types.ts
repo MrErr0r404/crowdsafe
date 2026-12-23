@@ -331,6 +331,13 @@ export interface Venue {
   obstacles: (Obstacle)[];
 }
 
+export interface VideoArea {
+  zoneId: string;
+  corners: ([number, number])[];
+  sideAM: number;
+  sideBM: number;
+}
+
 export interface Zone {
   id: string;
   venueId: string;

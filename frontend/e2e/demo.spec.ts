@@ -78,10 +78,46 @@ test("every screen loads without a console error", async ({ page }) => {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !m.text().includes("401")) errors.push(m.text()); });
   await signIn(page, "Supervisor");
-  for (const name of ["Venue editor", "Safety audit", "Live operations", "What-if sandbox", "Compare", "Replay and report", "Settings"]) {
+  for (const name of ["Venue editor", "Safety audit", "Live operations", "What-if sandbox", "Video count", "Compare", "Replay and report", "Settings"]) {
     await page.getByRole("link", { name }).click();
     await expect(page.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
     await page.waitForTimeout(400);
   }
   expect(errors).toEqual([]);
+});
+
+test("mark an area in a video and count it", async ({ page }) => {
+  await signIn(page, "Supervisor");
+  await page.getByRole("link", { name: "Video count" }).click();
+  // Record a short moving drawing in the browser, so no real footage is needed.
+  const bytes = await page.evaluate(async () => {
+    const c = document.createElement("canvas");
+    [c.width, c.height] = [320, 240];
+    const g = c.getContext("2d")!, r = new MediaRecorder(c.captureStream(10), { mimeType: "video/webm;codecs=vp8" }), parts: Blob[] = [];
+    let n = 0;
+    const draw = setInterval(() => { g.fillStyle = "#345"; g.fillRect(0, 0, 320, 240); g.fillStyle = "#fc8"; g.fillRect(n++ * 5, 60, 80, 80); }, 100);
+    r.ondataavailable = (e) => parts.push(e.data);
+    r.start();
+    await new Promise((ok) => setTimeout(ok, 3500));
+    await new Promise((ok) => { r.onstop = ok; r.stop(); });
+    clearInterval(draw);
+    return [...new Uint8Array(await new Blob(parts).arrayBuffer())];
+  });
+  await page.getByLabel(/^Video \(/).setInputFiles({ name: "gate.webm", mimeType: "video/webm", buffer: Buffer.from(bytes) });
+  await page.getByRole("button", { name: "Mark an area" }).click();
+  const box = (await page.getByRole("application").boundingBox())!;
+  for (const [x, y] of [[0.2, 0.2], [0.8, 0.2], [0.8, 0.7]]) await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
+  await page.getByRole("application").focus();
+  await page.keyboard.press("Shift+ArrowLeft");
+  await page.keyboard.press("Enter"); // the last corner, by keyboard
+  await page.getByLabel("Side A (m)").fill("6");
+  await page.getByLabel("Side B (m)").fill("5");
+  await page.getByRole("button", { name: "Count people" }).click();
+  await expect(page.getByRole("button", { name: "Delete this count" })).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByText("Every zone stayed normal.")).toBeVisible();
+  await page.getByLabel("My count").fill("2");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByText("2.0 people")).toBeVisible();
+  await page.getByRole("button", { name: "Delete this count" }).click();
+  await expect(page.getByText("Video count deleted.")).toBeVisible();
 });

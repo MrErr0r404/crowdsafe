@@ -8,10 +8,11 @@ import Compare from "./report/Compare";
 import Settings from "./report/Settings";
 import Replay from "./replay/Replay";
 import Sandbox from "./sandbox/Sandbox";
+import VideoCount from "./video/VideoCount";
 import { useStore, type Role, type Screen } from "./store";
 
 const SCREENS: [Screen, string, () => React.JSX.Element][] = [
-  ["editor", "Venue editor", Editor], ["audit", "Safety audit", Audit], ["live", "Live operations", Live], ["sandbox", "What-if sandbox", Sandbox], ["compare", "Compare", Compare], ["replay", "Replay and report", Replay], ["settings", "Settings", Settings],
+  ["editor", "Venue editor", Editor], ["audit", "Safety audit", Audit], ["live", "Live operations", Live], ["sandbox", "What-if sandbox", Sandbox], ["video", "Video count", VideoCount], ["compare", "Compare", Compare], ["replay", "Replay and report", Replay], ["settings", "Settings", Settings],
 ];
 
 export default function App() {

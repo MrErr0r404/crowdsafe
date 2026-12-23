@@ -1,6 +1,6 @@
 # Technical report
 
-All results are from simulation. They show how CrowdSafe behaves in its own model, not what would happen at a real event. Full tables: [results.md](results.md). Raw data for every seed: [results.json](results.json).
+Except for video counting, all results are from simulation. They show how CrowdSafe behaves in its own model, not what would happen at a real event. Full tables: [results.md](results.md). Raw data for every seed: [results.json](results.json).
 
 ## What guidance changes
 
@@ -56,10 +56,30 @@ The two estimate rows compare a queue formula with the agent model for one seed.
 
 See the last table in [results.md](results.md). The combined forecast catches about nine in ten changes to red, but roughly one warning in three is false, and the typical warning time is only about 15 s. The trend method alone has fewer false alarms at almost the same recall. The brief asks for the higher of the two forecasts, so that is what runs. A stricter rule for showing warnings is the best next improvement.
 
+## Video counting
+
+People are found with YOLOX-S, a general object detector (Apache 2.0), run on the whole picture and on four enlarged parts. It was tested on the [Mall dataset](https://personal.ie.cuhk.edu.hk/~ccloy/downloads_mall_dataset.html): one shopping-centre webcam, 640 × 480, every head labelled. Settings were chosen on frames 1 to 800. These are 114 later frames:
+
+| People really there | Frames | Average error | Average over or under |
+|---|---|---|---|
+| 20 to 24 | 8 | 4.0 people (18%) | +2.8 |
+| 25 to 34 | 70 | 2.5 people (8%) | +0.5 |
+| 35 to 46 | 36 | 2.9 people (7%) | -1.5 |
+| **20 to 46** | 114 | 2.7 people (8%) | 0.0 |
+
+**The total looks better than the detail.** Only 75% of the people it marked were real and in the right place, and it found 75% of those there. The two kinds of mistake cancel out in a total. In a small marked area they may not.
+
+An earlier version scored 3.0 people (9%) on similar frames but often counted one person twice. That was seen on frames 1200 to 1259 and fixed, so those frames are left out above.
+
+**Not known:** accuracy in a dense crowd, at night, from other angles or on Indian festival or station footage. The test footage never came near a red level. People hide each other in a dense crowd, so counts there are probably too low, which is the dangerous direction. The density in people/m² was not checked against real measurements either.
+
+To repeat it, download the dataset (research use only, not included here) and run `python backend/scripts/evaluate_video.py <folder>`. On the test laptop, one second of video takes about half a second to count.
+
 ## Known gaps
 
-- **Not built:** all P2 items. Video, sensor, multi-level, weather visibility and phone views do not exist. The "data stale" and "unknown" rules are tested with made-up data only.
-- **Not validated:** nothing has been compared with real crowd data. No crowd-safety professional has reviewed the thresholds.
+- **Not built:** live cameras, sensors, multi-level venues, weather visibility and phone views. The "data stale" rule is tested with made-up data only.
+- **Video counts** are analysed after the event. They do not feed live runs or evacuation plans.
+- **Not validated:** apart from the video head counts above, nothing has been compared with real crowd data. No crowd-safety professional has reviewed the thresholds.
 - **Not reviewed:** the Hindi and Marathi announcements need a fluent speaker.
 - **Responder routes** are drawn as a straight line between two clicks and can cross obstacles. Medical incidents get a proper route.
 - **Reduced mobility** is a speed and a step-free need. Wheelchairs, carers' time and assisted carrying are not modelled.
@@ -74,4 +94,5 @@ See the last table in [results.md](results.md). The combined forecast catches ab
 1. Cut false warnings.
 2. Find out why a few people leave very late in some fire runs.
 3. Calibrate against recorded egress data with a safety professional.
-4. Add a counting source behind `CrowdState`, starting with turnstiles.
+4. Test video counting on dense, labelled footage, then try a crowd-density model beside the detector.
+5. Connect a live camera.

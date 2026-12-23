@@ -12,7 +12,7 @@ You need Python 3.11+ and Node.js 20+.
 python run.py
 ```
 
-The first start installs packages and builds the frontend, so it needs internet once. After that it works offline. It opens your browser at the address it prints (port 8000, or the next free one). Choose a demo role to enter.
+The first start installs packages, downloads the 36 MB person detector and builds the frontend, so it needs internet once. After that it works offline. It opens your browser at the address it prints (port 8000, or the next free one). Choose a demo role to enter.
 
 | Command | What it does |
 |---|---|
@@ -28,9 +28,10 @@ For the walkthrough, see [docs/demo.md](docs/demo.md).
 
 - **Before the event:** blueprint upload, scale calibration, venue editor, validation, safety audit that removes each exit in turn.
 - **During:** agent simulation, zone risk with reasons, 30 to 120 s forecasts, evacuation plans with approve, modify and reject, sandbox, entry control, phased release, responder routes, steward board, message previews in three languages.
+- **From real footage:** count people in a recorded video, with the same density levels and forecast, and check it against your own count.
 - **After:** replay, notes, append-only audit log, JSON and PDF reports, paired baseline comparison.
 
-Not built: every P2 item (video counting, sensors, multi-level venues, steward phone app). See [known gaps](docs/technical-report.md#known-gaps).
+Not built: live cameras, sensors, multi-level venues and a steward phone app. See [known gaps](docs/technical-report.md#known-gaps).
 
 ## Roles
 
@@ -50,12 +51,14 @@ Demo sign-in has no password. It works only from the same computer, and `CROWDSA
 | "Node.js 20 or newer is needed" | Install Node.js, open a new terminal, run `python run.py` again. |
 | Package installation fails | Check the internet connection, delete `.venv` and start again. |
 | "4 runs are playing or being watched" | Leave or pause one. CrowdSafe closes idle runs by itself when it needs room. |
+| "The person detector is missing" | Connect to the internet and start `python run.py` again. |
+| "This browser cannot play the video" | Save it as MP4 (H.264). Some phones record HEVC by default. |
 | A run says "failed" after a restart | Live runs do not survive a server restart. Replay still has what was recorded. |
 | Start from a clean state | Stop CrowdSafe and delete the `data` folder. This erases your venues, runs and audit log. |
 
 ## Data
 
-Everything stays in `data/` on this computer. CrowdSafe stores anonymous positions and counts, never video or identities. Replay frames are deleted after 30 days (`CROWDSAFE_FRAME_RETENTION_DAYS`). Deleting a run removes its frames and events but keeps its audit entries. Check the privacy law that applies where you use it. Settings are listed in [.env.example](.env.example); CrowdSafe reads them from the environment, not from a file.
+Everything stays in `data/` on this computer. CrowdSafe stores anonymous positions and counts, never video or identities. An uploaded video is deleted when counting ends, or at the next start if the server was stopped. Get permission before you film people. Replay frames are deleted after 30 days (`CROWDSAFE_FRAME_RETENTION_DAYS`). Deleting a run removes its frames and events but keeps its audit entries. Check the privacy law that applies where you use it. Settings are listed in [.env.example](.env.example); CrowdSafe reads them from the environment, not from a file.
 
 ## Documents
 
