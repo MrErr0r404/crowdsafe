@@ -14,7 +14,7 @@ interface Doc {
 const ROWS: [string, string, (x: number) => string][] = [
   ["evacuationTimeSec", "Total evacuation time", (x) => `${(x / 60).toFixed(1)} min`], ["t95Sec", "Time for 95% to leave", (x) => `${(x / 60).toFixed(1)} min`],
   ["reducedMobilityClearanceSec", "Reduced-mobility clearance", (x) => `${(x / 60).toFixed(1)} min`], ["peakLocalDensity", "Peak local density", (x) => `${x.toFixed(1)}/m²`],
-  ["personSecRed", "Time spent in red density", (x) => `${Math.round(x / 60).toLocaleString("en-IN")} person-min`], ["personSecCritical", "Time spent in critical density", (x) => `${Math.round(x / 60).toLocaleString("en-IN")} person-min`],
+  ["personSecRed", "Time spent at high-risk density", (x) => `${Math.round(x / 60).toLocaleString("en-IN")} person-min`], ["personSecCritical", "Time spent in critical density", (x) => `${Math.round(x / 60).toLocaleString("en-IN")} person-min`],
   ["notEvacuated", "People not evacuated", (x) => String(x)],
 ];
 
@@ -56,7 +56,7 @@ export default function Compare() {
           const m = s.metrics[k], cell = (x: Stat) => x.median === null ? "Never finished" : <>{f(x.median)} <small>{f(x.min!)} to {f(x.max!)}{x.n < s.seeds && `, ${x.n} of ${s.seeds} finished`}</small></>;
           return <tr key={k}><td>{n}</td><td className="num">{cell(m.baseline)}</td><td className="num">{cell(m.optimized)}</td><td className="num">baseline {m.wins.baseline}, guidance {m.wins.optimized}, tie {m.wins.tie}</td></tr>;
         })}</tbody></table>
-        <div className="two">{([["evacuationTimeSec", "Total evacuation time by seed (min)"], ["personSecRed", "Time in red density by seed (person-min)"]] as const).map(([k, n]) => (
+        <div className="two">{([["evacuationTimeSec", "Total evacuation time by seed (min)"], ["personSecRed", "Time at high-risk density by seed (person-min)"]] as const).map(([k, n]) => (
           <figure key={k}><figcaption>{n}</figcaption><ResponsiveContainer width="100%" height={220}><LineChart data={doc.pairs.map((p) => ({ seed: p.seed, b: p.baseline[k] === null ? null : Math.round(p.baseline[k]! / 6) / 10, o: p.optimized[k] === null ? null : Math.round(p.optimized[k]! / 6) / 10 }))} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
             <CartesianGrid stroke="#2a343c" vertical={false} /><XAxis dataKey="seed" tick={{ fill: "#a9b6bf", fontSize: 11 }} stroke="#3d4a54" /><YAxis width={52} domain={[0, "auto"]} tick={{ fill: "#a9b6bf", fontSize: 11 }} stroke="#3d4a54" /><Tooltip contentStyle={{ background: "#12181d", border: "1px solid #3d4a54" }} labelFormatter={(x) => `Seed ${x}`} /><Legend wrapperStyle={{ fontSize: 12 }} />
             <Line dataKey="b" name="Baseline" stroke="#f3b562" strokeWidth={0} dot={{ r: 5, fill: "#f3b562", strokeWidth: 0 }} isAnimationActive={false} legendType="circle" /><Line dataKey="o" name="With guidance" stroke="#7fc4e8" strokeWidth={0} dot={{ r: 5, fill: "#12181d", stroke: "#7fc4e8", strokeWidth: 2.5 }} isAnimationActive={false} legendType="circle" />

@@ -23,6 +23,7 @@ from app.videos import check_video
 from engine import ENGINE_VERSION
 from engine.compare.runner import run_fork, run_one, safety_audit, summarize
 from engine.config import CONFIG, PERSON_MODEL, default_thresholds
+from engine.counts import read_csv
 from engine.models import AuditEntry, EntryPlan, Run, Scenario, Thresholds, ValidationResult, Venue, utcnow
 from engine.plan.entry import busiest_window, plan_entry, simulate_entry
 from engine.plan.planner import make_fallback
@@ -379,6 +380,44 @@ async def create_run(body: rq.RunCreate, request: Request, user=Operator) -> Run
             s.execute(delete(RunRow).where(RunRow.id == run.id))
         raise
     return run
+
+
+@router.post("/runs/counts", status_code=201)
+async def create_count_run(body: rq.CountRunCreate, request: Request, user=Operator) -> Run:
+    """A run fed by real counts instead of the simulation: a CSV file to play, or counts sent while it is open."""
+    st = request.app.state
+    limit(("counts", user.name), 20, 60)
+    v = await asyncio.to_thread(_valid_venue, st.store, body.venueId)
+    rows = None
+    if body.csv is not None:
+        try:
+            rows = [(t, c.model_dump()) for t, c in await asyncio.to_thread(read_csv, body.csv, v)]
+        except ValueError as e:
+            raise CommandError("INVALID_CSV", str(e)) from e
+    th = current_thresholds(st.store)
+    name = body.name.strip() or ("Counts by hand" if rows is None else "Counts from a file")
+    run = Run(id=f"r-{uuid.uuid4().hex[:10]}", scenarioId="", venueId=v.id, strategy="baseline", mode="live" if rows is None else "simulation",
+              engineVersion=ENGINE_VERSION, thresholdVersion=th.version, source="manual" if rows is None else "csv")
+    with st.store.tx() as s:
+        s.add(RunRow(id=run.id, scenario_id="", venue_id=v.id, status="created", created_at=run.createdAt,
+                     doc=run.model_dump(), venue_doc=v.model_dump(), scenario_doc=dict(id="", name=name)))
+    try:
+        h = st.runs.start(run.model_dump(), v.model_dump(), dict(rows=rows), th.model_dump(), None)
+        if rows is None:
+            await h.call("control", user.name, user.role, timeout=60, action="start")
+    except CommandError:
+        st.runs.close(run.id)
+        with st.store.tx() as s:
+            s.execute(delete(EventRow).where(EventRow.run_id == run.id))
+            s.execute(delete(RunRow).where(RunRow.id == run.id))
+        raise
+    return run
+
+
+@router.post("/runs/{rid}/counts")
+async def add_counts(rid: str, body: rq.Counts, request: Request, user=Operator):
+    """Also the way in for a future sensor adapter: totals per zone, never identities or pictures."""
+    return await request.app.state.runs.get(rid).call("counts", user.name, user.role, counts=[c.model_dump() for c in body.counts])
 
 
 @router.get("/runs")

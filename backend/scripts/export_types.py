@@ -10,7 +10,7 @@ from pydantic.json_schema import models_json_schema  # noqa: E402
 
 from engine import models as m  # noqa: E402
 
-MODELS = [m.Venue, m.VideoArea, m.EntryPlan, m.Scenario, m.Run, m.CrowdState, m.RiskEvent, m.ZoneForecast, m.EvacuationPlan, m.Alert, m.Incident,
+MODELS = [m.Venue, m.VideoArea, m.ZoneCount, m.EntryPlan, m.Scenario, m.Run, m.CrowdState, m.RiskEvent, m.ZoneForecast, m.EvacuationPlan, m.Alert, m.Incident,
           m.Announcement, m.StaffTask, m.AuditEntry, m.Metrics, m.Thresholds, m.ValidationResult]
 
 

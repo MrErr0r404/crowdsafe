@@ -685,6 +685,8 @@ class Simulation:
         return int(((self.state == PENDING) & (self.arrive_at <= self.t)).sum())
 
     # ---------- measurement ----------
+    realtime = False
+
     @property
     def ms(self) -> int:
         return int(round(self.t * 1000))

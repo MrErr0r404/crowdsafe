@@ -1,6 +1,6 @@
 // Pure state for one run, shared by the live view and replay. No React in here, so it is easy to test.
 import type {
-  Alert, Announcement, CrowdState, EvacuationPlan, Incident, Obstacle, RiskEvent, Run, StaffTask, ZoneForecast,
+  Alert, Announcement, CrowdState, EvacuationPlan, Incident, LevelBands, Obstacle, RiskEvent, Run, StaffTask, ZoneForecast,
 } from "../types";
 
 export interface LiveMetrics {
@@ -10,6 +10,7 @@ export interface LiveMetrics {
 export interface Analytics {
   state: CrowdState; risk: RiskEvent[]; phase: "event" | "egress"; metrics: LiveMetrics; release: Record<string, number>;
   announcements?: Announcement[]; staff?: StaffTask[];
+  bands?: Record<string, LevelBands>; scale?: Record<"moving" | "standing", LevelBands>; // missing in recordings made before they existed
 }
 export interface TimelineItem { ms: number; kind: "incident" | "alert" | "decision"; text: string; level?: string }
 export interface HistoryPoint { t: number; remaining: number; zones: Record<string, number> }
@@ -120,6 +121,50 @@ export function sortedAlerts(s: LiveState): Alert[] {
     Number(b.escalated) - Number(a.escalated) || Number(b.status === "open") - Number(a.status === "open") ||
     ORDER[b.level] - ORDER[a.level] || b.openedMs - a.openedMs);
 }
+export const alertHistory = (s: LiveState): Alert[] =>
+  Object.values(s.alerts).filter((a) => a.status === "resolved").sort((a, b) => (b.resolvedMs ?? b.lastMs) - (a.resolvedMs ?? a.lastMs));
+
+/** True for a run that shows people's counts instead of the simulation. Older runs have no source. */
+export const isCounted = (r: Run | null) => (r?.source ?? "simulation") !== "simulation";
+
+export const HORIZONS = [0, 30, 60, 120];
+export interface Outlook {
+  zoneId: string; timeToRed: number | null; cause: string | null; confidence: number;
+  steps: { sec: number; level: Alert["level"]; density: number }[]; // empty: no data to forecast from
+}
+export const levelOf = (d: number, b: LevelBands) => (d >= b.critical ? "critical" : d >= b.red ? "red" : d >= b.yellow ? "yellow" : "green");
+/** Each zone's level from density alone. */
+export const densityLevels = (a: Analytics) => Object.fromEntries(a.state.zones.map((z) => {
+  const b = a.bands?.[z.zoneId];
+  return [z.zoneId, !b || a.risk.find((r) => r.zoneId === z.zoneId)?.level === "unknown" ? "unknown" : levelOf(z.densityLocal, b)] as const;
+}));
+/** For runs with real counts: an uncounted zone must never read as empty. */
+export const countLabels = (a: Analytics) => Object.fromEntries(a.state.zones.map((z) => [z.zoneId, z.notMeasured.includes("count") ? "not counted yet" : `${z.count.toLocaleString("en-IN")} people, ${z.densityLocal.toFixed(1)}/m²`]));
+/** The higher of the two methods, as in the risk score: for safety a warning too many is better than one too few. */
+export const predicted = (h: ZoneForecast["horizons"][number]) => Math.max(h.trend, h.flowBalance);
+
+/** Forecasts stop at 8 people/m², so a value there means "8 or more". */
+export const perM2 = (d: number) => (d >= 8 ? "8+" : d.toFixed(1));
+
+export function outlook(s: LiveState): Outlook[] {
+  const a = s.analytics;
+  if (!a) return [];
+  const rows = a.state.zones.map((z): Outlook => {
+    const f = s.forecasts[z.zoneId], b = a.bands?.[z.zoneId];
+    if (!f || !b || a.risk.find((r) => r.zoneId === z.zoneId)?.level === "unknown") return { zoneId: z.zoneId, timeToRed: null, cause: null, confidence: 0, steps: [] };
+    return {
+      zoneId: z.zoneId, timeToRed: f.timeToRedSec, cause: f.mainCause, confidence: f.confidence,
+      steps: [{ sec: 0, level: levelOf(z.densityLocal, b), density: z.densityLocal }, ...f.horizons.map((h) => ({ sec: h.horizonSec, level: h.level, density: predicted(h) }))],
+    };
+  });
+  const peak = (o: Outlook) => Math.max(0, ...o.steps.map((x) => x.density));
+  return rows.sort((x, y) => (x.timeToRed ?? 1e9) - (y.timeToRed ?? 1e9) || peak(y) - peak(x));
+}
+const CAUSES: Record<string, string> = {
+  EXIT_BLOCKED: "An exit is blocked", DENSITY_RISING: "Density has been rising", INFLOW_EXCEEDS_OUTFLOW: "More people enter than leave",
+};
+export const causeText = (c: string) => CAUSES[c] ?? c;
+
 export const planWith = (s: LiveState, status: string, kind = "evacuation") =>
   Object.values(s.plans).filter((p) => p.status === status && p.kind === kind).sort((a, b) => b.version - a.version)[0] ?? null;
 

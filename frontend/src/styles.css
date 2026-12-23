@@ -109,6 +109,21 @@ progress { width: 100%; max-width: 480px; }
 .staletag { top: 40%; background: var(--warn); color: #10161a; }
 .hint { top: 12px; background: #e9eff2; color: #10161a; }
 .corner { bottom: 8px; background: rgba(15, 20, 23, .9); }
+.viewbar { display: flex; align-items: center; gap: 14px; padding: 4px 12px; border-bottom: 1px solid var(--line); font-size: 12px; }
+.viewbar button { white-space: nowrap; }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; padding: 0; }
+.legend svg { vertical-align: -1px; }
+.zoom { position: absolute; right: 8px; top: 4px; display: flex; }
+.zoom button { margin-left: -1px; border-radius: 0; min-width: 32px; }
+.forecasttag { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); padding: 5px 12px; background: #e9eff2; color: #10161a; border-radius: var(--r); font-size: 12px; white-space: nowrap; }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0; }
+.steps dt { font-size: 12px; color: var(--dim); }
+.steps dd { position: relative; margin: 0; font-weight: 600; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.counts fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; padding: 2px 8px 4px; margin-bottom: 8px; }
+.counts fieldset p { grid-column: 1 / -1; margin: 0; font-size: 12px; }
+.counts label { font-size: 12px; margin-bottom: 4px; }
+.counts input { padding: 4px 6px; min-width: 0; }
 .escalation { position: absolute; z-index: 5; top: 0; left: 0; right: 0; background: #ffd9a6; color: #10161a; padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
 .escalation button { margin-left: auto; background: #10161a; color: #fff; }
 .escalation ~ * { margin-top: 46px; }
@@ -120,6 +135,7 @@ progress { width: 100%; max-width: 480px; }
 .strip.big { border: 1px solid var(--line); }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 0 0 8px; }
 .stats dd { margin: 0; }
+.right .stats dt { white-space: normal; }
 .timeline { border-top: 1px solid var(--line); padding: 5px 12px 4px; background: var(--panel); }
 .lane { display: flex; height: 19px; align-items: center; }
 .lane > span { width: 66px; font-size: 12px; color: var(--dim); }

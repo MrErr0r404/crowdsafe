@@ -7,7 +7,7 @@ export const COLORS: Record<Palette, Record<Level, string>> = {
   // Okabe-Ito hues: distinct under the common forms of colour blindness.
   safe: { unknown: "#8b98a5", green: "#56b4e9", yellow: "#f0e442", red: "#e8803a", critical: "#f2a7d0" },
 };
-export const LEVEL_TEXT: Record<Level, string> = { unknown: "Unknown", green: "Normal", yellow: "Watch", red: "Act now", critical: "Critical" };
+export const LEVEL_TEXT: Record<Level, string> = { unknown: "Unknown", green: "Normal", yellow: "Watch", red: "High risk", critical: "Critical" };
 
 /** Each level has its own shape, so colour is never the only signal. */
 export function LevelIcon({ level, size = 14 }: { level: Level; size?: number }) {

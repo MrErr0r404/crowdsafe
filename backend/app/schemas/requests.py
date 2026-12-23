@@ -3,7 +3,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from engine.models import IncidentType, LevelBands, Model, Point, VideoArea
+from engine.models import IncidentType, LevelBands, Model, Point, VideoArea, ZoneCount
 
 
 class Login(Model):
@@ -29,8 +29,18 @@ class RunCreate(Model):
     autoApprove: bool = False
 
 
+class CountRunCreate(Model):
+    venueId: str
+    csv: str | None = Field(default=None, max_length=4_000_000, description="None: counts are sent while the run is open")
+    name: str = Field(default="", max_length=120)
+
+
+class Counts(Model):
+    counts: list[ZoneCount] = Field(min_length=1, max_length=200)
+
+
 class Control(Model):
-    action: Literal["start", "pause", "step", "reset", "speed"]
+    action: Literal["start", "pause", "step", "reset", "speed", "finish"]
     speed: Literal[1, 2, 5] | None = None
 
 

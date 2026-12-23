@@ -7,7 +7,8 @@ from pathlib import Path
 
 from app.frames import FrameWriter, positions
 from engine.compare.runner import fork
-from engine.models import Run, Scenario, Thresholds, Venue
+from engine.counts import CountSession
+from engine.models import Run, Scenario, Thresholds, Venue, ZoneCount
 from engine.session import CommandError, RunSession
 from engine.sim.simulation import DT
 
@@ -18,6 +19,10 @@ def run_worker(conn, venue: dict, scenario: dict, thresholds: dict, run: dict, a
     frames = None
     try:
         def fresh():
+            if run["source"] != "simulation":
+                rows = scenario["rows"]
+                return CountSession(Venue(**venue), Thresholds(**thresholds), Run(**run),
+                                    None if rows is None else [(t, ZoneCount(**c)) for t, c in rows])
             return RunSession(Venue(**venue), Scenario(**scenario), Thresholds(**thresholds), Run(**run), auto_delay)
 
         s = fresh()
@@ -54,54 +59,59 @@ class _Loop:
             if self.status == "running" and now >= self.due:
                 self.s.step()
                 # If the machine cannot keep up, fall behind smoothly instead of bursting later.
-                self.due = max(self.due + DT / self.speed, now - 0.25)
+                # A wall clock must catch up in full, or old counts would look fresh.
+                self.due = max(self.due + DT / self.speed, now - (86400 if self.s.source.realtime else 0.25))
                 self.after_step()
             if now - self.beat >= 1:
                 self.beat = now
-                self.conn.send(("msg", "heartbeat", self.s.sim.ms, dict(status=self.status, speed=self.speed)))
+                self.conn.send(("msg", "heartbeat", self.s.source.ms, dict(status=self.status, speed=self.speed)))
 
     def after_step(self):
-        if self.s.sim.tick % 10 == 0:
+        if self.s.source.tick % 10 == 0:
             self.analytics()
         if time.perf_counter() - self.last_frame >= 0.1:
             self.frame()
         self.flush()
-        if self.s.sim.finished():
-            metrics = self.s.finish()
-            self.analytics()
-            self.frame()
-            self.s.audit("run_completed", metrics=metrics.model_dump())
-            self.flush()
+        if self.s.source.finished():
+            self.complete()
+
+    def complete(self):
+        metrics = self.s.finish()
+        self.analytics()
+        self.frame()
+        self.s.audit("run_completed", metrics=metrics.model_dump() if metrics else None)
+        self.flush()
+        if metrics:
             self.conn.send(("metrics", metrics.model_dump()))
-            self.set_status("completed")
+        self.set_status("completed")
 
     def analytics(self, record=True):
         a = self.s.analytics()
-        ms = self.s.sim.ms
+        ms = self.s.source.ms
         self.conn.send(("msg", "risk_update", ms, dict(a, announcements=[x.model_dump() for x in self.s.announcements],
                                                        staff=[x.model_dump() for x in self.s.staff.values()])))
         self.conn.send(("msg", "forecast", ms, [f.model_dump() for f in self.s.forecasts.values()]))
         # Growing hazards change shape without a new event.
-        self.conn.send(("msg", "incident", ms, [i.model_dump() for i in self.s.sim.incidents]))
+        self.conn.send(("msg", "incident", ms, [i.model_dump() for i in self.s.incidents]))
         if not record:
             return
-        self.frames.write(ms, dict(analytics=a, incidents=[i.model_dump() for i in self.s.sim.incidents if i.active]),
-                          positions(*self.s.sim.frame()))
+        self.frames.write(ms, dict(analytics=a, incidents=[i.model_dump() for i in self.s.incidents if i.active]),
+                          positions(*self.s.source.frame()))
 
     def frame(self):
         self.last_frame = time.perf_counter()
-        self.conn.send(("frame", self.s.sim.ms, positions(*self.s.sim.frame())))
+        self.conn.send(("frame", self.s.source.ms, positions(*self.s.source.frame())))
 
     def flush(self):
         if entries := self.s.drain_audit():
             self.conn.send(("audit", [e.model_dump() for e in entries]))
         for type_, payload in self.s.drain():
-            self.conn.send(("event", type_, self.s.sim.ms, payload))
+            self.conn.send(("event", type_, self.s.source.ms, payload))
 
     def set_status(self, status):
         self.status = status
         self.s.run.status = status
-        self.conn.send(("event", "run_status", self.s.sim.ms, dict(status=status, speed=self.speed)))
+        self.conn.send(("event", "run_status", self.s.source.ms, dict(status=status, speed=self.speed)))
 
     def handle(self, msg):
         rid, name, user, role, args = msg
@@ -114,8 +124,10 @@ class _Loop:
 
     def dispatch(self, name, user, role, args):
         if name == "snapshot":
-            return dict(self.s.snapshot(), status=self.status, speed=self.speed, simTimeMs=self.s.sim.ms)
+            return dict(self.s.snapshot(), status=self.status, speed=self.speed, simTimeMs=self.s.source.ms)
         if name == "fork":
+            if self.s.run.source != "simulation":
+                raise CommandError("NOT_SIMULATED", "Only a simulated run can be tested in the sandbox.", 409)
             return fork(self.s)
         if name == "stop":
             self.done = True
@@ -130,6 +142,8 @@ class _Loop:
         return value
 
     def control(self, user, action, speed=None):
+        if self.s.source.realtime and action not in ("start", "finish"):
+            raise CommandError("REAL_TIME", "This run follows the real clock. You can only end it.", 409)
         if action == "speed":
             if speed not in SPEEDS:
                 raise CommandError("INVALID_INPUT", "Speed must be 1, 2 or 5.")
@@ -149,6 +163,11 @@ class _Loop:
             self.frame()
         elif self.status == "completed":
             raise CommandError("RUN_FINISHED", "This run has finished. Reset it to start again.", 409)
+        elif action == "finish":
+            if self.s.run.source == "simulation":
+                raise CommandError("INVALID_INPUT", "Only a run with real counts can be ended early.")
+            self.s.audit("run_ended", user)
+            self.complete()
         elif action == "start":
             self.due = time.perf_counter()
             self.s.audit("run_started", user, speed=self.speed)
@@ -159,10 +178,10 @@ class _Loop:
         elif action == "step":
             self.set_status("paused")
             for _ in range(10):
-                if not self.s.sim.finished():
+                if not self.s.source.finished():
                     self.s.step()
                     self.after_step()
             self.frame()
         else:
             raise CommandError("INVALID_INPUT", "Unknown control action.")
-        return dict(status=self.status, speed=self.speed, simTimeMs=self.s.sim.ms)
+        return dict(status=self.status, speed=self.speed, simTimeMs=self.s.source.ms)

@@ -14,7 +14,9 @@ Sign in with `POST /auth/login` or `POST /auth/demo`. The session is an HttpOnly
 | POST `/venues/{id}/fallback` | supervisor | Compute and approve the static plan |
 | GET, POST `/scenarios`; GET, PUT, DELETE `/scenarios/{id}` | operator writes | Manage scenarios |
 | GET, POST `/runs`; GET, DELETE `/runs/{id}` | operator creates, supervisor deletes | Runs |
-| POST `/runs/{id}/control` | operator | `start`, `pause`, `step`, `reset`, `speed` (1, 2, 5) |
+| POST `/runs/counts` | operator | Start a run from real counts: `{venueId, csv}`. Leave `csv` out to send counts while it runs |
+| POST `/runs/{id}/counts` | operator | `{counts: [{zoneId, count, densest, inPerMin, outPerMin}]}`. The last three are optional |
+| POST `/runs/{id}/control` | operator | `start`, `pause`, `step`, `reset`, `speed` (1, 2, 5). Runs with real counts also take `finish`. Runs counted by hand take only that |
 | POST `/runs/{id}/incidents`; PATCH `/runs/{id}/incidents/{iid}` | operator | Report, change or clear |
 | POST `/runs/{id}/plans` | operator | Ask for a plan now; `{"phased": true}` for phased release |
 | POST `/runs/{id}/plans/{pid}/decision` | operator; supervisor for full evacuation | `approve`, `modify`, `reject` with `version` |
@@ -28,6 +30,18 @@ Sign in with `POST /auth/login` or `POST /auth/demo`. The session is an HttpOnly
 | GET, PUT `/settings/thresholds` | supervisor changes, with a reason | Density levels |
 
 Incident and decision calls accept an `Idempotency-Key` header. Repeating a key returns the first answer.
+
+## Counts file
+
+CSV, UTF-8, with a first line that names the columns. 50,000 rows and 12 hours at most.
+
+| Column | Needed | Content |
+|---|---|---|
+| `time` | yes | Seconds, `hh:mm` or `hh:mm:ss`. Times past midnight are understood. |
+| `zone` | yes | Zone name or id in the venue |
+| `count` | yes | People in the zone |
+| `densest_per_m2` | no | People per m² in the tightest spot |
+| `in_per_min`, `out_per_min` | no | People entering and leaving. Give both or neither. |
 
 ## Live channel
 

@@ -246,6 +246,7 @@ class Run(Stored):
     engineVersion: str = ""
     thresholdVersion: int = 1
     autoApprove: bool = False
+    source: Literal["simulation", "manual", "csv"] = "simulation"
 
 
 class ZoneState(Model):
@@ -264,6 +265,8 @@ class ZoneState(Model):
     queueLength: int = 0
     confidence: float = 1.0
     dataAgeSec: float = 0
+    notMeasured: list[Literal["count", "hotspot", "speed", "flow", "queue"]] = Field(
+        default=[], description="What this source cannot tell. Those numbers are 0, or the average for the hotspot")
 
 
 class ExitState(Model):
@@ -280,11 +283,26 @@ class ExitState(Model):
 class CrowdState(Model):
     runId: str
     simTimeMs: int
-    source: Literal["simulation", "video", "sensor"] = "simulation"
+    source: Literal["simulation", "video", "manual", "csv", "sensor"] = "simulation"
     zones: list[ZoneState]
     exits: list[ExitState] = []
     remaining: int = 0
     exited: int = 0
+
+
+class ZoneCount(Model):
+    """One count of one zone by a person, a file or, later, a sensor. Totals only."""
+    zoneId: str = Field(max_length=64)
+    count: int = Field(ge=0, le=100_000)
+    densest: float | None = Field(default=None, ge=0, le=12, description="People per m2 in the tightest spot")
+    inPerMin: float | None = Field(default=None, ge=0, le=100_000)
+    outPerMin: float | None = Field(default=None, ge=0, le=100_000)
+
+    @model_validator(mode="after")
+    def _both_ways(self):
+        if (self.inPerMin is None) != (self.outPerMin is None):
+            raise ValueError("give both the people entering and leaving per minute, or neither")
+        return self
 
 
 class VideoArea(Model):
@@ -341,6 +359,7 @@ class ZoneForecast(Model):
     simTimeMs: int
     horizons: list[HorizonForecast]
     timeToRedSec: float | None = None
+    changePerMin: float = Field(default=0, description="Trend of the local density, people/m2 per minute")
     confidence: float
     mainCause: ReasonCode | None = None
 
@@ -432,6 +451,8 @@ class Alert(Model):
     count: int = 1
     status: Literal["open", "acknowledged", "resolved"] = "open"
     escalated: bool = False
+    acknowledgedBy: str = ""
+    resolvedMs: int | None = None
 
 
 class Incident(Model):

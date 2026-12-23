@@ -139,7 +139,8 @@ def count(path: str, venue: Venue, areas: list[VideoArea], thresholds: Threshold
             # Speed and flow in and out are not measured. They stay 0, so they add nothing to the risk score.
             zones.append(ZoneState(zoneId=a.zoneId, count=round(n), densityAvg=round(n / (a.sideAM * a.sideBM), 3),
                                    densityP95=round(p95, 3), densityLocal=round(local, 3), avgSpeed=0, inflowPerMin=0,
-                                   outflowPerMin=0, confidence=CFG["confidence"] if ok else 0))
+                                   outflowPerMin=0, confidence=CFG["confidence"] if ok else 0,
+                                   notMeasured=["speed", "flow", "queue"]))
         state = CrowdState(runId="video", simTimeMs=round(t * 1000), source="video", zones=zones,
                            remaining=sum(z.count for z in zones))
         bands = risk.bands(state)

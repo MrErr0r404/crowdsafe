@@ -27,7 +27,8 @@ For the walkthrough, see [docs/demo.md](docs/demo.md).
 ## What works
 
 - **Before the event:** blueprint upload, scale calibration, venue editor, validation, safety audit that removes each exit in turn, and an entry planner for gates, queues and when to pause entry.
-- **During:** agent simulation, zone risk with reasons, 30 to 120 s forecasts, evacuation plans with approve, modify and reject, sandbox, entry control, phased release, responder routes, steward board, message previews in three languages.
+- **During:** agent simulation, zone risk with reasons, a map and list that look 30, 60 and 120 s ahead, alerts with history, evacuation plans with approve, modify and reject, sandbox, entry control, phased release, responder routes, steward board, message previews in three languages.
+- **From real counts:** the same live map, forecast and alerts, fed by people counting by hand or by a CSV file.
 - **From real footage:** count people in a recorded video, with the same density levels and forecast, and check it against your own count.
 - **After:** replay, notes, append-only audit log, JSON and PDF reports, paired baseline comparison.
 

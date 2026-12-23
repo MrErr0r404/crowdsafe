@@ -8,7 +8,7 @@
  "description": "3,000 people arrive in 6 minutes, most heading for the front pit.",
  "expectedObservations": [
   "Density in Zone A rises steadily.",
-  "Entry control is recommended if Zone A is forecast to turn red."
+  "Entry control is recommended if Zone A is forecast to reach high risk."
  ],
  "crowdSize": 1500,
  "seed": 42,

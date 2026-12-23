@@ -8,7 +8,10 @@ import { AlertList, AnnouncementList, StaffBoard, ZonePanel } from "./Panels";
 import Decision from "./Decision";
 import ScenarioForm from "./ScenarioForm";
 import IncidentMenu, { type Placing } from "./IncidentMenu";
-import { clock, duration, planWith, type LiveState } from "./model";
+import CountForm from "./CountForm";
+import CountStarter from "./CountStarter";
+import { clock, countLabels, densityLevels, duration, isCounted, outlook, perM2, planWith, type LiveState } from "./model";
+import { MapView, OutlookList } from "./Outlook";
 import Timeline from "./Timeline";
 
 const subscribe = (cb: () => void) => { frames.listeners.add(cb); return () => { frames.listeners.delete(cb); }; };
@@ -66,6 +69,7 @@ function Starter() {
           </article>
         ))}
       </div>
+      <CountStarter />
     </div>
   );
 }
@@ -79,10 +83,10 @@ function useClock() {
 const LAYERS: [keyof Layers, string][] = [["zones", "Zone levels"], ["heat", "Density heatmap"], ["people", "People"], ["routes", "Routes"], ["hazards", "Hazards"], ["staff", "Stewards"], ["blueprint", "Blueprint"]];
 
 function Operations() {
-  const { venue, live, link, heardAt, layers, set, zone, runId, user, say, closeRun } = useStore();
+  const { venue, live, link, heardAt, layers, set, zone, horizon, runId, user, say, closeRun } = useStore();
   const now = useClock();
   const [placing, setPlacing] = useState<Placing | null>(null);
-  const [tab, setTab] = useState<"alerts" | "staff" | "messages">("alerts");
+  const [tab, setTab] = useState<"alerts" | "forecast" | "staff" | "messages">("alerts");
   const operator = can(user?.role, "operator");
   const control = (action: string, speed?: number) => post(`/runs/${runId}/control`, { action, speed }).catch((e) => say(e.message, true));
 
@@ -101,7 +105,13 @@ function Operations() {
   const levels = useMemo(() => Object.fromEntries((a?.risk ?? []).map((r) => [r.zoneId, r.level])), [a]);
   const counts = useMemo(() => Object.fromEntries((a?.state.zones ?? []).map((z) => [z.zoneId, z.count])), [a]);
   const hotspots = useMemo(() => Object.fromEntries((a?.state.zones ?? []).map((z) => [z.zoneId, z.hotspotM as P | null])), [a]);
-  if (!venue || !a) return <Loading what={link === "lost" ? "Reconnecting" : "Preparing the simulation. The first start can take up to a minute."} />;
+  const counted = isCounted(live.run), manual = live.run?.source === "manual";
+  // Counts have no positions and a forecast is per zone, so both colour whole zones instead of drawing detail nobody knows.
+  const ahead = useMemo(() => (horizon ? outlook(live).map((o) => [o.zoneId, o.steps.find((s) => s.sec === horizon)] as const) : []), [live.analytics, live.forecasts, horizon]);
+  const aheadLevels = useMemo(() => Object.fromEntries(ahead.map(([z, s]) => [z, s?.level ?? "unknown"] as const)), [ahead]);
+  const details = horizon ? Object.fromEntries(ahead.map(([z, s]) => [z, s ? `${perM2(s.density)}/m² predicted` : "no forecast"]))
+    : counted && a ? countLabels(a) : undefined;
+  if (!venue || !a) return <Loading what={link === "lost" ? "Reconnecting" : "Preparing the run. The first start can take up to a minute."} />;
 
   const age = heardAt ? (now - heardAt) / 1000 : 0;
   const stale = age > 3 && live.status !== "completed";
@@ -114,54 +124,58 @@ function Operations() {
       {escalated && <Escalation title={escalated.title} onAck={() => post(`/runs/${runId}/alerts/${escalated.id}/ack`).catch((e) => say(e.message, true))} can={operator} />}
       <aside className="left" aria-label="Run controls">
         <section>
-          <h2>Simulation</h2>
+          <h2>{manual ? "Counting" : counted ? "Playback" : "Simulation"}</h2>
           {live.run?.autoApprove && <p className="flag">Demo mode: plans are approved automatically.</p>}
-          <div className="buttons">
+          {manual ? <div className="buttons"><button onClick={() => control("finish")} disabled={!operator || live.status === "completed"}>End counting</button></div> : <><div className="buttons">
             {live.status === "running" ? <button onClick={() => control("pause")} disabled={!operator}>Pause</button>
               : <button className="primary" onClick={() => control("start")} disabled={!operator || live.status === "completed"}>{live.simTimeMs ? "Resume" : "Start"}</button>}
             <button onClick={() => control("step")} disabled={!operator || live.status === "running" || live.status === "completed"} title="Advance one second (.)">Step 1 s</button>
             <button onClick={() => control("reset")} disabled={!operator}>Reset</button>
           </div>
           <div className="seg" role="group" aria-label="Speed">{[1, 2, 5].map((s) => (
-            <button key={s} aria-pressed={live.speed === s} onClick={() => control("speed", s)} disabled={!operator}>{s}×</button>))}</div>
+            <button key={s} aria-pressed={live.speed === s} onClick={() => control("speed", s)} disabled={!operator}>{s}×</button>))}</div></>}
         </section>
+        {manual && <section><CountForm live={live} venue={venue} off={!operator || live.status !== "running"} /></section>}
         <section>
           <h2>Map layers</h2>
-          {LAYERS.map(([k, name]) => <label key={k} className="check"><input type="checkbox" checked={layers[k]} onChange={(e) => set({ layers: { ...layers, [k]: e.target.checked } })} /> {name}</label>)}
+          {LAYERS.filter(([k]) => !counted || ["zones", "heat", "blueprint"].includes(k)).map(([k, name]) => <label key={k} className="check"><input type="checkbox" checked={layers[k]} onChange={(e) => set({ layers: { ...layers, [k]: e.target.checked } })} /> {name}</label>)}
         </section>
-        <section className="grow"><h2>Active incidents</h2><Incidents live={live} venue={venue} operator={operator} /></section>
+        {!counted && <section className="grow"><h2>Active incidents</h2><Incidents live={live} venue={venue} operator={operator} /></section>}
         <section><button className="quiet" onClick={closeRun}>Leave this run</button></section>
       </aside>
       <main className="centre">
         <div className="mapbar">
-          <span className="sim">SIMULATION</span>
+          <span className="sim">{manual ? "COUNTED BY HAND" : counted ? "COUNTS FROM A FILE" : "SIMULATION"}</span>
           <span>{venue.name}</span>
-          <span>{a.phase === "egress" ? "Evacuation" : "During the event"}</span>
+          {!counted && <span>{a.phase === "egress" ? "Evacuation" : "During the event"}</span>}
           <strong className="num" data-testid="clock">{clock(live.simTimeMs)}</strong>
           <span className="dim">{live.status}</span>
           <span className={link === "open" && !stale ? "ok" : "warn"} role="status">{link === "open" && !stale ? "Connected" : link === "lost" ? "Reconnecting" : "No data"}</span>
           <span className="spacer" />
-          <IncidentMenu venue={venue} exits={a.state.exits} phase={a.phase} disabled={!operator || live.status === "completed"} placing={placing} setPlacing={setPlacing} />
+          {!counted && <IncidentMenu venue={venue} exits={a.state.exits} phase={a.phase} disabled={!operator || live.status === "completed"} placing={placing} setPlacing={setPlacing} />}
         </div>
+        <MapView live={live} layers={layers} positions={!counted} />
         <div className={stale ? "mapwrap stale" : "mapwrap"}>
-          <MapCanvas venue={venue} layers={layers} frame={frame} subscribe={subscribe} levels={levels} counts={counts} hotspots={hotspots}
+          <MapCanvas venue={venue} layers={layers} frame={horizon ? undefined : frame} subscribe={subscribe} levels={horizon ? aheadLevels : levels} counts={counts} hotspots={horizon ? undefined : hotspots}
+            shade={horizon ? aheadLevels : counted ? densityLevels(a) : undefined} details={details} scale={a.scale?.moving}
             exits={a.state.exits} incidents={Object.values(live.incidents)} obstacles={live.obstacles} routes={shown?.assignments} oldRoutes={before?.assignments}
             staff={live.staff} corridor={live.corridorM} selected={zone} onZone={(z) => set({ zone: z })} onPoint={placing?.place}
             label={`Map of ${venue.name}. ${a.metrics.remaining} people inside. ${a.metrics.redZones} zones need action.`} />
+          {horizon > 0 && !placing && <div className="forecasttag" role="status"><strong>FORECAST</strong> {horizon} s ahead of {clock(live.simTimeMs)}. An estimate for whole zones, not for exact spots.</div>}
           {placing && <div className="hint" role="status">{placing.hint} <button onClick={() => setPlacing(null)}>Cancel</button></div>}
           {stale && <div className="staletag" role="alert"><strong>Data stale</strong> Last update {Math.round(age)} s ago. Do not rely on this view.</div>}
-          {live.run?.strategy === "baseline" && <div className="corner">Baseline run: no guidance is offered.</div>}
+          {!counted && live.run?.strategy === "baseline" && <div className="corner">Baseline run: no guidance is offered.</div>}
         </div>
         <Strip live={live} />
         <Timeline items={live.timeline} now={live.simTimeMs} end={live.simTimeMs} />
       </main>
       <aside className="right" aria-label="Decisions and alerts">
-        <Decision live={live} venue={venue} />
+        {!counted && <Decision live={live} venue={venue} />}
         {zone ? <ZonePanel live={live} venue={venue} zone={zone} /> : (
           <section className="grow">
-            <div className="tabs" role="tablist">{([["alerts", "Alerts"], ["staff", "Stewards"], ["messages", "Messages"]] as const).map(([k, n]) => (
+            <div className="tabs" role="tablist">{([["alerts", "Alerts"], ["forecast", "Forecast"], ["staff", "Stewards"], ["messages", "Messages"]] as const).filter(([k]) => !counted || k === "alerts" || k === "forecast").map(([k, n]) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{n}</button>))}</div>
-            {tab === "alerts" ? <AlertList live={live} operator={operator} /> : tab === "staff" ? <StaffBoard live={live} operator={operator} /> : <AnnouncementList live={live} venue={venue} />}
+            {tab === "alerts" ? <AlertList live={live} operator={operator} /> : tab === "forecast" ? <OutlookList live={live} venue={venue} /> : tab === "staff" ? <StaffBoard live={live} operator={operator} /> : <AnnouncementList live={live} venue={venue} />}
           </section>)}
       </aside>
     </div>
@@ -206,12 +220,16 @@ function Strip({ live }: { live: LiveState }) {
   const busiest = [...a.state.exits].sort((x, y) => y.queueLength - x.queueLength)[0];
   const venue = useStore((s) => s.venue)!;
   const cell = (label: string, value: string, sub = "") => <div><dt>{label}</dt><dd className="num">{value}{sub && <small> {sub}</small>}</dd></div>;
+  if (isCounted(live.run)) {
+    const missing = a.risk.filter((r) => r.level === "unknown").length;
+    return <dl className="strip">{cell("People counted", m.remaining.toLocaleString("en-IN"))}{cell("Peak density so far", m.peakDensity.toFixed(1), "per m²")}{cell("Zones at high risk", String(m.redZones))}{cell("Zones without recent data", String(missing), `of ${a.risk.length}`)}</dl>;
+  }
   return (
     <dl className="strip">
       {cell("People inside", m.remaining.toLocaleString("en-IN"), m.outsideQueue ? `${m.outsideQueue} waiting outside` : `of ${m.total.toLocaleString("en-IN")}`)}
       {cell("Estimated clearance", a.phase === "egress" ? duration(m.clearanceSec) : "Not evacuating")}
       {cell("Peak density so far", m.peakDensity.toFixed(1), "per m²")}
-      {cell("Zones to act on", String(m.redZones))}
+      {cell("Zones at high risk", String(m.redZones))}
       {cell("Longest exit queue", busiest?.queueLength ? String(busiest.queueLength) : "None", busiest?.queueLength ? venue.exits.find((e) => e.id === busiest.exitId)?.name.replace(/\s*\(.*/, "") : "")}
       {cell("Reduced mobility inside", String(m.reducedMobilityRemaining))}
     </dl>

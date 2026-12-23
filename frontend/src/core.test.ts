@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { commit, redo, rescale, scaleFrom, snap, start, undo, type P } from "./editor/geometry";
 import { clockAfter, minutesBetween, percents, shares } from "./entry/model";
-import { clock, emptyLive, parseFrame, planWith, reduce, sortedAlerts, type Message } from "./live/model";
+import { alertHistory, clock, countLabels, emptyLive, isCounted, outlook, parseFrame, planWith, reduce, sortedAlerts, type Message } from "./live/model";
 import type { Venue } from "./types";
 import { changes, sampleAt, type Sample } from "./video/model";
 
@@ -69,6 +69,7 @@ describe("live state", () => {
     let s = emptyLive();
     for (const x of [a("1", { status: "acknowledged", level: "critical" }), a("2"), a("3", { level: "critical", escalated: true }), a("4", { status: "resolved" })]) s = reduce(s, msg("alert", x));
     expect(sortedAlerts(s).map((x) => x.id)).toEqual(["3", "2", "1"]);
+    expect(alertHistory(s).map((x) => x.id)).toEqual(["4"]);
   });
   it("a snapshot replaces everything, and a reset clears the old run", () => {
     const snap = { run: { id: "r" }, status: "running", speed: 2, analytics: { metrics: {} }, forecasts: [], alerts: [], incidents: [], plans: [plan("p1", "active", { activatedMs: 500 })], announcements: [], staff: [], corridorM: [], obstacles: [] };
@@ -77,6 +78,24 @@ describe("live state", () => {
     expect([s.seq, s.speed, s.timeline.length]).toEqual([50, 2, 1]);
     s = reduce(s, msg("run_status", { status: "created", speed: 1 }, 0, 51));
     expect([s.run?.id, Object.keys(s.plans).length, s.timeline.length]).toEqual(["r", 0, 0]);
+  });
+  it("lists the most urgent zone first and never forecasts from missing data", () => {
+    const h = (horizonSec: number, trend: number, flowBalance: number) => ({ horizonSec, trend, flowBalance, low: 0, high: 9, level: "yellow" });
+    const bands = { yellow: 2, red: 4, critical: 5 };
+    const s = { ...emptyLive(), analytics: { bands: { a: bands, b: bands, c: bands }, risk: [{ zoneId: "a", level: "green" }, { zoneId: "b", level: "red" }, { zoneId: "c", level: "unknown" }],
+      state: { zones: [{ zoneId: "a", densityLocal: 3 }, { zoneId: "b", densityLocal: 1 }, { zoneId: "c", densityLocal: 5 }] } },
+      forecasts: { a: { timeToRedSec: null, horizons: [h(30, 3, 3)] }, b: { timeToRedSec: 40, horizons: [h(30, 2.5, 3.5)] }, c: { timeToRedSec: 0, horizons: [] } } } as any;
+    const o = outlook(s);
+    expect(o.map((x) => x.zoneId)).toEqual(["b", "a", "c"]);
+    expect(o[0].steps.map((x) => [x.sec, x.density, x.level])).toEqual([[0, 1, "green"], [30, 3.5, "yellow"]]);
+    expect(o[2].steps).toEqual([]);
+  });
+  it("never shows an uncounted zone as empty", () => {
+    const z = (zoneId: string, notMeasured: string[]) => ({ zoneId, count: 0, densityLocal: 0, notMeasured });
+    expect(countLabels({ state: { zones: [z("a", ["count"]), z("b", [])] } } as any)).toEqual({ a: "not counted yet", b: "0 people, 0.0/m²" });
+  });
+  it("treats runs saved before sources existed as simulated", () => {
+    expect([isCounted({} as any), isCounted({ source: "manual" } as any), isCounted(null)]).toEqual([false, true, false]);
   });
   it("formats run time", () => expect(clock(65_000)).toBe("1:05"));
 });

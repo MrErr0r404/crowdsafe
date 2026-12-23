@@ -54,7 +54,7 @@ def episodes(flags, gap=10):
 
 
 def forecast_job(job):
-    """Warning: a method first says 'red within 60 s'. Hit: the zone's local density reaches red within 90 s."""
+    """Warning: a method first says 'red within 60 s'. Hit: the zone's local density reaches high risk within 90 s."""
     name, seed = job
     v, s = load(name)
     run = RunSession(v, s, default_thresholds(), Run(id="f", scenarioId=name, strategy="baseline", seed=seed))
@@ -151,7 +151,7 @@ def markdown(r):
         out.append("\n" + "\n".join(f"- {v}" for v in c["summary"]["verdict"]) + "\n")
     if f := r.get("forecast"):
         out.append(f"## Forecasts on held-out seeds {f['seeds'][0]} to {f['seeds'][-1]}\n\n{f['simulatedHours']} simulated hours over "
-                   f"{', '.join(f['scenarios'])}. A warning counts as correct if the zone's local density reaches red within 90 s.\n\n"
+                   f"{', '.join(f['scenarios'])}. A warning counts as correct if the zone's local density reaches high risk within 90 s.\n\n"
                    "| Method | Precision | Recall | Median warning | False alarms per simulated hour |\n|---|---|---|---|---|")
         for m in ("combined", "trend", "flow"):
             x = f[m]

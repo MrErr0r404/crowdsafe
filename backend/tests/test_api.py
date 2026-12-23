@@ -263,3 +263,35 @@ def test_entry_plan_and_its_simulator_check(op):
     sim = op.post(f"/api/v1/venues/{v['id']}/entry-plan/simulate", json=body).json()
     assert sim["people"] == 500 and {z["zoneId"] for z in sim["zones"]} == {"w", "e"}
     assert op.post(f"/api/v1/venues/{v['id']}/entry-plan", json=dict(body, people=0)).status_code == 422
+
+
+def test_runs_fed_by_real_counts(app, op):
+    v, _ = make(op)
+    bad = op.post("/api/v1/runs/counts", json=dict(venueId=v["id"], csv="time,zone,count\n0,Roof,5"))
+    assert bad.status_code == 422 and "Line 2" in bad.json()["message"]
+    run = op.post("/api/v1/runs/counts", json=dict(venueId=v["id"])).json()
+    url = f"/api/v1/runs/{run['id']}"
+    assert run["source"] == "manual"
+    assert op.post(f"{url}/counts", json=dict(counts=[dict(zoneId="w", count=1600)])).json() == dict(ok=True)
+    assert op.post(f"{url}/counts", json=dict(counts=[dict(zoneId="roof", count=1)])).status_code == 422
+    assert op.post(f"{url}/control", json=dict(action="pause")).status_code == 409  # the real clock cannot stop
+    assert op.post(f"{url}/what-if", json=dict(actions=[dict(type="start_evacuation")])).json()["code"] == "NOT_SIMULATED"
+    with live(op, f"/ws/v1/runs/{run['id']}") as ws:
+        snap = ws.receive_json()["payload"]
+        assert snap["analytics"]["state"]["source"] == "manual" and snap["analytics"]["bands"]["w"]["red"] == 4
+    alert = wait(lambda: [e["payload"] for e in op.get(f"{url}/events").json() if e["type"] == "alert"])[0]
+    assert "High risk" in alert["title"] or "Critical" in alert["title"]
+    assert op.post(f"{url}/control", json=dict(action="finish")).status_code == 200
+    wait(lambda: op.get(url).json()["run"]["status"] == "completed")
+    r = op.get(f"{url}/report").json()
+    assert "counts_entered" in [a["action"] for a in r["auditLog"]] and "Seed" not in r["scenario"]
+    assert op.get(f"{url}/report?format=pdf").content[:4] == b"%PDF"
+    played = op.post("/api/v1/runs/counts", json=dict(venueId=v["id"], csv="time,zone,count\n0,West,30\n5,West,60")).json()
+    url = f"/api/v1/runs/{played['id']}"
+    op.post(f"{url}/control", json=dict(action="speed", speed=5))
+    op.post(f"{url}/control", json=dict(action="start"))
+    wait(lambda: op.get(url).json()["run"]["status"] == "completed")
+    frames = op.get(f"{url}/frames").json()["frames"]
+    assert [f["analytics"]["state"]["remaining"] for f in frames][::14] == [30, 60]
+    with role(app, "viewer") as c:
+        assert c.post("/api/v1/runs/counts", json=dict(venueId=v["id"])).status_code == 403

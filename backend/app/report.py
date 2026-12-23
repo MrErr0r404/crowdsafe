@@ -12,6 +12,8 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from engine.risk.levels import LEVEL_NAMES
+
 NOTICE = ("Decision support only. Not a certified life-safety system. Follow the approved venue safety plan and "
           "emergency services.")
 LIMITS = [
@@ -19,6 +21,12 @@ LIMITS = [
     "Density thresholds, score weights and replan limits are engineering defaults, not certified limits.",
     "Compliance, group share, reaction delay and walking speeds are assumptions that need local calibration.",
     "Announcements were logged for review only. Nothing was sent.",
+]
+
+COUNT_LIMITS = [
+    "The numbers are counts made or supplied by people. CrowdSafe did not check them.",
+    "Without a densest-spot value, only the average density of a zone is known. A crush in one spot can be hidden.",
+    LIMITS[1],
 ]
 
 
@@ -35,11 +43,11 @@ def build(run, events, audit, series) -> dict:
             incidents[e.payload["id"]] = e.payload
     return dict(notice=NOTICE, run=run.doc, venue=dict(id=run.venue_doc["id"], name=run.venue_doc["name"]),
                 names={o["id"]: o["name"] for k in ("zones", "exits") for o in run.venue_doc[k]},
-                scenario={k: run.scenario_doc[k] for k in ("id", "name", "crowdSize", "compliance", "urgency",
+                scenario={k: run.scenario_doc.get(k) for k in ("id", "name", "crowdSize", "compliance", "urgency",
                                                           "reducedMobilityShare", "reactionMedianSec", "groupShare")},
                 metrics=run.metrics, complete=run.metrics is not None, incidents=list(incidents.values()),
                 alerts=list(alerts.values()), plans=list(latest.values()), auditLog=[a.doc for a in audit], series=series,
-                limitations=LIMITS)
+                limitations=LIMITS if run.doc.get("source", "simulation") == "simulation" else COUNT_LIMITS)
 
 
 def clock(ms) -> str:
@@ -61,14 +69,18 @@ def pdf(r: dict) -> bytes:
                                ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#b8c0cc")), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
         return t
 
+    counted = r["run"].get("source", "simulation") != "simulation"
     names, run, m = r["names"], r["run"], r["metrics"] or {}
     out = [p(f"CrowdSafe run report: {r['venue']['name']}", h1), p(r["notice"], css["Heading4"]),
-           p(f"Scenario: {r['scenario']['name']} with {r['scenario']['crowdSize']} people. Strategy: {run['strategy']}. "
-             f"Seed {run['seed']}. Engine {run['engineVersion']}, thresholds version {run['thresholdVersion']}. "
+           p((f"Real counts: {r['scenario']['name']}. " if counted else
+              f"Scenario: {r['scenario']['name']} with {r['scenario']['crowdSize']} people. Strategy: {run['strategy']}. Seed {run['seed']}. ") +
+             f"Engine {run['engineVersion']}, thresholds version {run['thresholdVersion']}. "
              f"Run {run['id']}, created {run['createdAt'][:19]} UTC. Status: {run['status']}.", body)]
     if run.get("autoApprove"):
         out.append(p("Demo mode: plans were approved automatically, not by a person.", css["Heading4"]))
-    if not r["complete"]:
+    if counted:
+        out.append(p("This run watched counts. It has no evacuation results.", body))
+    elif not r["complete"]:
         out.append(p("This run has not finished, so final results are not available.", body))
     else:
         def sec(k):
@@ -78,13 +90,13 @@ def pdf(r: dict) -> bytes:
             ["Total evacuation time", sec("evacuationTimeSec")], ["Time for 95% to leave", sec("t95Sec")],
             ["Reduced-mobility clearance", sec("reducedMobilityClearanceSec")],
             ["Peak local density", f"{m['peakLocalDensity']:.1f} people/m²"],
-            ["Time spent in red density", f"{m['personSecRed']:.0f} person-seconds"],
+            ["Time spent at high-risk density", f"{m['personSecRed']:.0f} person-seconds"],
             ["Time spent in critical density", f"{m['personSecCritical']:.0f} person-seconds"],
             ["Incident to active plan", sec("replanDelaySec")],
             ["Exit use", ", ".join(f"{names.get(e, e)}: {n}" for e, n in m["exitUse"].items())]], [60, 115])]
     if len(r["series"]) > 2:
         d = Drawing(175 * mm, 62 * mm)
-        for i, (key, title, colour) in enumerate((("remaining", "People remaining", "#1f5fae"), ("peak", "Highest local density (people/m²)", "#b3471d"))):
+        for i, (key, title, colour) in enumerate((("remaining", "People counted" if counted else "People remaining", "#1f5fae"), ("peak", "Highest local density (people/m²)", "#b3471d"))):
             c = LinePlot()
             c.x, c.y, c.width, c.height = (8 + i * 90) * mm, 10 * mm, 74 * mm, 40 * mm
             c.data = [[(s["t"] / 60, s[key]) for s in r["series"]]]
@@ -108,7 +120,7 @@ def pdf(r: dict) -> bytes:
         if pl["violations"]:
             out.append(p("Safety problems: " + " ".join(pl["violations"])))
     out += [p("Alerts", h2), table(["Time", "Level", "Alert", "Reasons", "Status"], [
-        [clock(a["openedMs"]), a["level"], a["title"], " ".join(x["text"] for x in a["reasons"]), a["status"]]
+        [clock(a["openedMs"]), LEVEL_NAMES[a["level"]], a["title"], " ".join(x["text"] for x in a["reasons"]), a["status"]]
         for a in r["alerts"]] or [["", "", "None", "", ""]], [14, 16, 50, 75, 20])]
     out += [PageBreak(), p("Audit log", h2), table(["Run time", "Wall time (UTC)", "User", "Action", "Object", "Reason"], [
         [clock(a["simTimeMs"]), a["wallTime"][:19], a["userId"], a["action"].replace("_", " "), a["objectId"], a["reason"]]

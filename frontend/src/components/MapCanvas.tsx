@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { COLORS, LEVEL_TEXT, type Level } from "./ui";
 import type { Frame } from "../live/model";
 import { useStore, type Layers } from "../store";
-import type { Assignment, ExitState, Incident, Obstacle, StaffTask, Venue } from "../types";
+import type { Assignment, ExitState, Incident, LevelBands, Obstacle, StaffTask, Venue } from "../types";
 
 export type P = [number, number];
 export interface View { scale: number; x: number; y: number }
@@ -13,6 +13,9 @@ export interface MapProps {
   subscribe?: (cb: () => void) => () => void;
   levels?: Record<string, Level>;
   counts?: Record<string, number>;
+  shade?: Record<string, Level>; // one colour per zone, when nothing finer is known
+  details?: Record<string, string>; // replaces the head count under a zone name
+  scale?: LevelBands; // where the heatmap colours begin
   hotspots?: Record<string, P | null>;
   exits?: ExitState[];
   incidents?: Incident[];
@@ -63,6 +66,7 @@ export default function MapCanvas(props: MapProps) {
   const palette = useStore((s) => s.palette);
   const view = useRef<View | null>(null);
   const dirty = useRef<() => void>(() => {});
+  const zoom = useRef<(factor: number) => void>(() => {});
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -111,6 +115,15 @@ export default function MapCanvas(props: MapProps) {
         ctx.lineWidth = 1;
         ctx.stroke();
       }
+      if (layers.heat && p.shade) for (const z of v.zones) {
+        const lv = p.shade[z.id];
+        if (!lv || lv === "unknown") continue;
+        path(z.polygonM as P[]);
+        ctx.globalAlpha = lv === "green" ? 0.12 : 0.42;
+        ctx.fillStyle = colors[lv];
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
       const f = p.frame?.();
       if (f && layers.heat) {
         // Highest local density per 1 m cell, blurred by scaling.
@@ -118,12 +131,12 @@ export default function MapCanvas(props: MapProps) {
         heat.width = W;
         heat.height = H;
         const hc = heat.getContext("2d")!, img = hc.createImageData(W, H);
-        const stops: [number, number[]][] = [[2, hex(colors.yellow)], [4, hex(colors.red)], [5, hex(colors.critical)]];
+        const stops: [number, number[]][] = [[p.scale?.yellow ?? 2, hex(colors.yellow)], [p.scale?.red ?? 4, hex(colors.red)], [p.scale?.critical ?? 5, hex(colors.critical)]];
         for (let i = 0; i < f.n; i++) {
           const c = (Math.min(H - 1, (f.xy[i * 2 + 1] / 100) | 0) * W + Math.min(W - 1, (f.xy[i * 2] / 100) | 0)) * 4;
           const d = f.rho[i] / 10;
-          if (d < 2) continue;
-          const rgb = d >= 5 ? stops[2][1] : d >= 4 ? stops[1][1] : stops[0][1];
+          if (d < stops[0][0]) continue;
+          const rgb = d >= stops[2][0] ? stops[2][1] : d >= stops[1][0] ? stops[1][1] : stops[0][1];
           const a = Math.min(225, 40 + d * 38);
           if (a > img.data[c + 3]) img.data.set([...rgb, a], c);
         }
@@ -191,7 +204,7 @@ export default function MapCanvas(props: MapProps) {
           const [cx, cy] = at(centre(z.polygonM as P[]));
           const text = shortName(z.name);
           tag(z.type === "stage" ? text : lv ? `${text}: ${LEVEL_TEXT[lv]}` : text, cx, cy, lv && lv !== "green" ? colors[lv] : "#d5dee4", "rgba(13,18,22,.84)",
-            p.counts?.[z.id] !== undefined && z.type !== "stage" ? `${p.counts[z.id].toLocaleString("en-IN")} people` : "");
+            p.details?.[z.id] !== undefined ? p.details[z.id] : p.counts?.[z.id] !== undefined && z.type !== "stage" ? `${p.counts[z.id].toLocaleString("en-IN")} people` : "");
         }
       }
       if (layers.zones) for (const [z, q] of Object.entries(p.hotspots ?? {})) {
@@ -325,13 +338,19 @@ export default function MapCanvas(props: MapProps) {
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       if (!view.current) return;
-      const r = canvas.getBoundingClientRect(), q = view.current, mx = e.clientX - r.left, my = e.clientY - r.top;
-      const s = Math.max(1, Math.min(80, q.scale * Math.exp(-e.deltaY * 0.0012))), f = s / q.scale;
+      const r = canvas.getBoundingClientRect();
+      zoomAt(Math.exp(-e.deltaY * 0.0012), e.clientX - r.left, e.clientY - r.top);
+    };
+    const zoomAt = (by: number, mx: number, my: number) => {
+      const q = view.current;
+      if (!q) return;
+      const s = Math.max(1, Math.min(80, q.scale * by)), f = s / q.scale;
       moved = true;
       view.current = { scale: s, x: mx - (mx - q.x) * f, y: my - (my - q.y) * f };
       ask();
     };
     const fit = () => { moved = false; view.current = null; ask(); };
+    zoom.current = (by) => (by ? zoomAt(by, canvas.clientWidth / 2, canvas.clientHeight / 2) : fit());
     canvas.addEventListener("pointerdown", down);
     canvas.addEventListener("pointermove", move);
     canvas.addEventListener("pointerup", up);
@@ -351,5 +370,10 @@ export default function MapCanvas(props: MapProps) {
   }, [palette, props.venue.id, props.subscribe]);
 
   useEffect(() => dirty.current());
-  return <canvas ref={ref} className={props.onPoint ? "map placing" : "map"} role="img" aria-label={props.label} />;
+  return <>
+    <canvas ref={ref} className={props.onPoint ? "map placing" : "map"} role="img" aria-label={props.label} />
+    <div className="zoom" role="group" aria-label="Map zoom">
+      <button aria-label="Zoom in" onClick={() => zoom.current(1.5)}>+</button><button aria-label="Zoom out" onClick={() => zoom.current(1 / 1.5)}>−</button><button onClick={() => zoom.current(0)}>Fit</button>
+    </div>
+  </>;
 }

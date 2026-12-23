@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { get, put } from "../api";
-import { can, Failed, LevelTag, Loading, useLoad, type Level } from "../components/ui";
+import { can, Failed, LEVEL_TEXT, LevelTag, Loading, useLoad, type Level } from "../components/ui";
 import { useStore } from "../store";
 import type { LevelBands, Thresholds, Venue } from "../types";
 
@@ -31,13 +31,13 @@ function Form({ doc, reload }: { doc: Doc; reload: () => void }) {
   const off = !can(user?.role, "supervisor");
   const save = () => put("/settings/thresholds", { moving: v.moving, standing: v.standing, zoneOverrides: v.zoneOverrides, reason }).then(() => { say("Thresholds saved. New runs use them."); reload(); }).catch((e) => say(e.details?.[0]?.problem ?? e.message, true));
   const row = (label: string, b: LevelBands, change: (b: LevelBands) => void, extra?: React.ReactNode) => (
-    <tr key={label}><td>{label}</td>{(["yellow", "red", "critical"] as const).map((k) => <td key={k}><input type="number" step={0.1} min={0.1} max={10} disabled={off} aria-label={`${label}, ${k} from`} value={b[k]} onChange={(e) => change({ ...b, [k]: Number(e.target.value) })} /></td>)}<td>{extra}</td></tr>);
+    <tr key={label}><td>{label}</td>{(["yellow", "red", "critical"] as const).map((k) => <td key={k}><input type="number" step={0.1} min={0.1} max={10} disabled={off} aria-label={`${label}, ${LEVEL_TEXT[k]} from`} value={b[k]} onChange={(e) => change({ ...b, [k]: Number(e.target.value) })} /></td>)}<td>{extra}</td></tr>);
   const names = Object.fromEntries((venue.data?.zones ?? []).map((z) => [`${venueId}/${z.id}`, z.name]));
   const overrides = Object.entries(v.zoneOverrides) as [string, Partial<Record<Use, LevelBands>>][];
   return (
     <form onSubmit={(e) => { e.preventDefault(); save(); }}>
       <p className="dim">Version {doc.current.version}. These are engineering defaults, not certified limits. A qualified crowd-safety professional must review them before real use.{off && " Changing them needs a supervisor."}</p>
-      <table><thead><tr><th>Use</th><th>Watch from</th><th>Act now from</th><th>Critical from</th><th /></tr></thead><tbody>
+      <table><thead><tr><th>Use</th><th>Watch from</th><th>High risk from</th><th>Critical from</th><th /></tr></thead><tbody>
         {row("People walking", v.moving, (b) => setV({ ...v, moving: b }))}{row("People standing", v.standing, (b) => setV({ ...v, standing: b }))}
         {overrides.flatMap(([id, o]) => (Object.keys(o) as Use[]).map((u) => row(`${names[id] ?? id}, ${u}`, o[u]!, (b) => setV({ ...v, zoneOverrides: { ...v.zoneOverrides, [id]: { ...o, [u]: b } } as any }),
           <button type="button" disabled={off} onClick={() => { const left: any = { ...o }; delete left[u]; const all: any = { ...v.zoneOverrides, [id]: left }; if (!Object.keys(left).length) delete all[id]; setV({ ...v, zoneOverrides: all }); }}>Remove</button>)))}

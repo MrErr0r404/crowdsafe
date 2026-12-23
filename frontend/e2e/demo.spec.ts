@@ -138,3 +138,46 @@ test("plan entry, fix the gates and check it in the simulator", async ({ page })
   await page.getByRole("button", { name: "Check crowding in the simulator" }).click();
   await expect(page.getByText("The worst of three runs with 3,000 people.")).toBeVisible({ timeout: 180_000 });
 });
+
+test("look ahead on the map and inspect a zone", async ({ page }) => {
+  await signIn(page, "Operator");
+  await page.getByRole("article").filter({ has: page.getByRole("heading", { name: "Peak egress" }) }).getByRole("button", { name: "Open this run" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click({ timeout: 60_000 });
+  await expect(page.getByTestId("clock")).toHaveText("0:08", { timeout: 30_000 });
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "+60 s" }).click();
+  await expect(page.getByText("60 s ahead of")).toBeVisible();
+  await page.getByRole("button", { name: "Now", exact: true }).click();
+  await expect(page.getByText("60 s ahead of")).toBeHidden();
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await page.getByRole("tab", { name: "Forecast" }).click();
+  await page.getByRole("button", { name: "Zone A (Front pit)" }).click();
+  const panel = page.getByRole("region", { name: "Zone A (Front pit)" });
+  await expect(panel.getByText("95% of people feel under")).toBeVisible();
+  await expect(panel.getByRole("cell", { name: "120 s" })).toBeVisible();
+});
+
+test("count by hand, get an alert, and play a CSV file", async ({ page }) => {
+  await signIn(page, "Operator");
+  await page.getByRole("button", { name: "Enter counts by hand" }).click();
+  await expect(page.getByText("COUNTED BY HAND")).toBeVisible({ timeout: 60_000 });
+  await page.getByLabel("Zone A (Front pit), people").fill("3000");
+  await page.getByLabel("Zone A (Front pit), densest").fill("4.6");
+  await page.getByRole("button", { name: "Save counts" }).click();
+  await expect(page.getByRole("button", { name: "Zone A (Front pit): High risk (4.6/m²)", exact: true })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: /^Acknowledge: Zone A/ }).click();
+  await expect(page.getByText("Acknowledged by demo-operator")).toBeVisible();
+  await page.getByRole("button", { name: "End counting" }).click();
+  await expect(page.getByRole("button", { name: "Save counts" })).toBeDisabled();
+  await page.getByRole("button", { name: "Leave this run" }).click();
+
+  const file = page.getByLabel("Counts from a CSV file");
+  await file.setInputFiles({ name: "bad.csv", mimeType: "text/csv", buffer: Buffer.from("time,zone,count\n0,Roof,5") });
+  await expect(page.getByText("Line 2: zone 'Roof' is not in this venue.")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download an example CSV" }).click();
+  await file.setInputFiles((await (await download).path())!);
+  await expect(page.getByText("COUNTS FROM A FILE")).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByTestId("clock")).toHaveText("0:02");
+});

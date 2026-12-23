@@ -92,7 +92,7 @@ PRESETS = [
                        destinations=[dict(zoneId="z_a", share=.7), dict(zoneId="z_d", share=.3)]),
          description="3,000 people arrive in 6 minutes, most heading for the front pit.",
          expectedObservations=["Density in Zone A rises steadily.",
-                               "Entry control is recommended if Zone A is forecast to turn red."]),
+                               "Entry control is recommended if Zone A is forecast to reach high risk."]),
     dict(id="stage-surge", name="Stage surge", crowdSize=5000, egressStartSec=None, timeLimitSec=600,
          events=[dict(timeSec=20, type="stage_surge", targetId="stage",
                       params=dict(share=.5, radiusM=45, durationSec=90))],

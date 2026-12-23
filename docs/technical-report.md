@@ -31,7 +31,7 @@ Median total evacuation time in normal egress:
 
 The fix was developed on seeds 201 to 210 and frozen before seeds 401 to 410 were run once. To repeat a set, run `python backend/scripts/evaluate.py --only compare --first-seed 401`.
 
-**The cost:** fewer replans mean slightly more crowding. On seeds 201 to 210, time in red density under guidance rose from 37,037 to 41,261 person-seconds in normal egress. That is still well below the baseline's 60,506.
+**The cost:** fewer replans mean slightly more crowding. On seeds 201 to 210, time at high-risk density under guidance rose from 37,037 to 41,261 person-seconds in normal egress. That is still well below the baseline's 60,506.
 
 ## Algorithms
 
@@ -90,6 +90,8 @@ To repeat it, download the dataset (research use only, not included here) and ru
 
 ## Known gaps
 
+- **Real counts** have been tested with made-up numbers only. How accurately people count a dense crowd was not studied, and forecasts from minute-by-minute counts have not been measured.
+- **Forecast map** colours whole zones. It does not predict where inside a zone a crush forms.
 - **Not built:** live cameras, sensors, multi-level venues, weather visibility and phone views. The "data stale" rule is tested with made-up data only.
 - **Video counts** are analysed after the event. They do not feed live runs or evacuation plans.
 - **Not validated:** apart from the video head counts above, nothing has been compared with real crowd data. No crowd-safety professional has reviewed the thresholds.

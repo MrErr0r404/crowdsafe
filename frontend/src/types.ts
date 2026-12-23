@@ -17,6 +17,8 @@ export interface Alert {
   count: number;
   status: "open" | "acknowledged" | "resolved";
   escalated: boolean;
+  acknowledgedBy: string;
+  resolvedMs: number | null;
 }
 
 export interface Announcement {
@@ -62,7 +64,7 @@ export interface AuditEntry {
 export interface CrowdState {
   runId: string;
   simTimeMs: number;
-  source: "simulation" | "video" | "sensor";
+  source: "simulation" | "video" | "manual" | "csv" | "sensor";
   zones: (ZoneState)[];
   exits: (ExitState)[];
   remaining: number;
@@ -280,6 +282,7 @@ export interface Run {
   engineVersion: string;
   thresholdVersion: number;
   autoApprove: boolean;
+  source: "simulation" | "manual" | "csv";
 }
 
 export interface Scenario {
@@ -375,11 +378,20 @@ export interface Zone {
   slopePct: number;
 }
 
+export interface ZoneCount {
+  zoneId: string;
+  count: number;
+  densest: number | null;
+  inPerMin: number | null;
+  outPerMin: number | null;
+}
+
 export interface ZoneForecast {
   zoneId: string;
   simTimeMs: number;
   horizons: (HorizonForecast)[];
   timeToRedSec: number | null;
+  changePerMin: number;
   confidence: number;
   mainCause: "DENSITY_HIGH" | "DENSITY_RISING" | "SPEED_DROP" | "INFLOW_EXCEEDS_OUTFLOW" | "EXIT_BLOCKED" | "EXIT_OVERLOADED" | "COUNTERFLOW" | "HAZARD_NEAR" | "QUEUE_GROWING" | "DATA_STALE" | "LOW_CONFIDENCE" | null;
 }
@@ -405,4 +417,5 @@ export interface ZoneState {
   queueLength: number;
   confidence: number;
   dataAgeSec: number;
+  notMeasured: ("count" | "hotspot" | "speed" | "flow" | "queue")[];
 }

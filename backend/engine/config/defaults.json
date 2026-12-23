@@ -23,5 +23,9 @@
   "audit": {"targetClearanceSec": 480, "warnMargin": 0.85},
   "entry": {"queueDensity": 2.0, "laneWidthM": 1.0, "simWindowSec": 300, "laterRush": [1, 1, 2, 6], "morePeople": 1.2},
   "video": {"minScore": 0.2, "overlap": 0.45, "smoothSamples": 5, "minContrast": 8, "confidence": 0.8, "maxSec": 3600, "maxMB": 500},
+  "counts": {
+    "maxAgeSec": 120, "confidence": 0.8, "confidenceAverageOnly": 0.6, "trendSamples": 5, "trendMinSamples": 3,
+    "maxPeople": 100000, "maxRows": 50000, "maxSec": 43200
+  },
   "corridor": {"widthM": 3.0, "congestedDensity": 2.0}
 }

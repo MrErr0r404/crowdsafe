@@ -4,21 +4,26 @@ import { patch, post } from "../api";
 import { COLORS, LevelIcon, LevelTag } from "../components/ui";
 import { useStore } from "../store";
 import type { Venue } from "../types";
-import { clock, duration, planWith, sortedAlerts, type LiveState } from "./model";
+import { alertHistory, causeText, clock, duration, perM2, planWith, predicted, sortedAlerts, type LiveState } from "./model";
 
 export function AlertList({ live, operator }: { live: LiveState; operator: boolean }) {
   const { runId, say, set } = useStore();
-  const alerts = sortedAlerts(live);
-  if (!alerts.length) return <p className="dim">No open alerts.</p>;
-  return (
+  const alerts = sortedAlerts(live), past = alertHistory(live);
+  const change = (zone: string) => live.forecasts[zone]?.changePerMin ?? 0;
+  return <>
+    {!alerts.length && <p className="dim">No open alerts.</p>}
     <ul className="alerts">{alerts.map((a) => (
       <li key={a.id} className={a.status}>
         <div className="head"><LevelIcon level={a.level} /><button className="link" disabled={!a.zoneId} onClick={() => set({ zone: a.zoneId })}>{a.title}</button>
-          {a.status === "open" ? <button className="small" disabled={!operator} aria-label={`Acknowledge: ${a.title}`} onClick={() => post(`/runs/${runId}/alerts/${a.id}/ack`).catch((e) => say(e.message, true))}>Acknowledge</button> : <span className="dim">Acknowledged</span>}</div>
-        {a.reasons.slice(0, 3).map((r) => <p key={r.code}>{r.text}</p>)}
+          {a.status === "open" ? <button className="small" disabled={!operator} aria-label={`Acknowledge: ${a.title}`} onClick={() => post(`/runs/${runId}/alerts/${a.id}/ack`).catch((e) => say(e.message, true))}>Acknowledge</button> : <span className="dim">Acknowledged{a.acknowledgedBy && ` by ${a.acknowledgedBy}`}</span>}</div>
+        {Math.abs(change(a.zoneId)) >= 0.1 && <p>Density is {change(a.zoneId) > 0 ? "increasing" : "falling"} by {Math.abs(change(a.zoneId)).toFixed(1)}/m² per minute.</p>}
+        {[...a.reasons].sort((x, y) => Number(y.code === a.cause) - Number(x.code === a.cause)).slice(0, 3).map((r) => <p key={r.code}>{r.code === a.cause && <strong>Main reason: </strong>}{r.text}</p>)}
         <p className="dim">Since {clock(a.openedMs)}{a.predicted ? `, forecast, ${Math.round(a.confidence * 100)}% confidence` : ""}{a.count > 1 ? `, seen ${a.count} times` : ""}</p>
       </li>))}</ul>
-  );
+    {past.length > 0 && <details><summary>Alert history ({past.length})</summary><ul className="alerts">{past.slice(0, 100).map((a) => (
+      <li key={a.id}><div className="head"><LevelIcon level={a.level} /><span>{a.title}</span></div>
+        <p className="dim">{clock(a.openedMs)} to {clock(a.resolvedMs ?? a.lastMs)}, {a.acknowledgedBy ? `acknowledged by ${a.acknowledgedBy}` : "not acknowledged"}{a.escalated && ", escalated"}</p></li>))}</ul></details>}
+  </>;
 }
 
 export function ZonePanel({ live, venue, zone }: { live: LiveState; venue: Venue; zone: string }) {
@@ -27,6 +32,7 @@ export function ZonePanel({ live, venue, zone }: { live: LiveState; venue: Venue
   const info = venue.zones.find((x) => x.id === zone)!;
   const c = COLORS[palette];
   if (!z || !r) return null;
+  const red = a.bands?.[zone]?.red ?? 4, lacks = (k: (typeof z.notMeasured)[number]) => z.notMeasured.includes(k), none = "Not measured";
   const now = live.simTimeMs / 1000;
   const data: { t: number; density?: number; low?: number; high?: number }[] = live.history.filter((h) => h.t > now - 120).map((h) => ({ t: h.t, density: h.zones[zone] }));
   if (f && data.length) {
@@ -40,24 +46,27 @@ export function ZonePanel({ live, venue, zone }: { live: LiveState; venue: Venue
       <div className="head"><h2>{info.name}</h2><button className="small" onClick={() => set({ zone: null })}>Back to alerts</button></div>
       <p><LevelTag level={r.level} /> <span className="dim">score {Math.round(r.score)}, {r.profile} thresholds, {Math.round(r.confidence * 100)}% data confidence</span></p>
       <dl className="stats">
-        {stat("People", String(z.count))}{stat("Local density", `${z.densityLocal.toFixed(1)}/m²`)}{stat("Average density", `${z.densityAvg.toFixed(1)}/m²`)}
-        {stat("Walking speed", z.movingShare > 0.05 ? `${z.avgSpeed.toFixed(2)} m/s` : "Standing")}{stat("In / out", `${Math.round(z.inflowPerMin)} / ${Math.round(z.outflowPerMin)} per min`)}{stat("Red expected", r.timeToRedSec === null ? "Not within 2 min" : r.timeToRedSec === 0 ? "Now" : `In ${duration(r.timeToRedSec)}`)}
+        {stat("People", lacks("count") ? "Not counted yet" : String(z.count))}{stat("Densest spot", lacks("hotspot") ? none : `${z.densityLocal.toFixed(1)}/m²`)}{stat("Average density", lacks("count") ? none : `${z.densityAvg.toFixed(1)}/m²`)}
+        {stat("95% of people feel under", live.run?.source !== "simulation" ? none : `${z.densityP95.toFixed(1)}/m²`)}{stat("Density change", f ? `${f.changePerMin > 0 ? "+" : ""}${f.changePerMin.toFixed(1)}/m² per min` : "Not known")}{stat("Slow queue", lacks("queue") ? none : `${z.queueLength} people`)}
+        {stat("Walking speed", lacks("speed") ? none : z.movingShare > 0.05 ? `${z.avgSpeed.toFixed(2)} m/s` : "Standing")}{stat("In / out", lacks("flow") ? none : `${Math.round(z.inflowPerMin)} / ${Math.round(z.outflowPerMin)} per min`)}{stat("High risk expected", !f ? "Not known" : r.timeToRedSec === null ? "Not within 2 min" : r.timeToRedSec === 0 ? "Now" : `In ${duration(r.timeToRedSec)}`)}{stat("Data age", lacks("count") ? "No data" : z.dataAgeSec < 1 ? "Live" : duration(z.dataAgeSec))}
       </dl>
       <h3>Local density: last 2 minutes and forecast range</h3>
       <div className="chart"><ResponsiveContainer width="100%" height="100%"><LineChart data={data} margin={{ top: 6, right: 8, left: -22, bottom: 0 }}>
         <CartesianGrid stroke="#2a343c" vertical={false} />
         <XAxis dataKey="t" type="number" domain={["dataMin", "dataMax"]} tickFormatter={(t) => clock(t * 1000)} tick={{ fill: "#a9b6bf", fontSize: 10 }} stroke="#3d4a54" />
         <YAxis domain={[0, 8]} ticks={[0, 2, 4, 6, 8]} tick={{ fill: "#a9b6bf", fontSize: 10 }} stroke="#3d4a54" />
-        <ReferenceLine y={4} stroke={c.red} strokeDasharray="4 3" label={{ value: "default red level", fill: "#c3ced6", fontSize: 10, position: "insideTopLeft" }} />
+        <ReferenceLine y={red} stroke={c.red} strokeDasharray="4 3" label={{ value: "high risk", fill: "#c3ced6", fontSize: 10, position: "insideTopLeft" }} />
         <Line dataKey="density" stroke="#f2f6f8" strokeWidth={2} dot={false} isAnimationActive={false} />
         <Line dataKey="high" stroke="#9fc4da" strokeDasharray="5 3" dot={false} isAnimationActive={false} connectNulls />
         <Line dataKey="low" stroke="#9fc4da" strokeDasharray="2 3" dot={false} isAnimationActive={false} connectNulls />
       </LineChart></ResponsiveContainer></div>
-      {f && <p className="dim">Forecast confidence {Math.round(f.confidence * 100)}%. The trend and flow-balance methods set the range.</p>}
+      {f && <><table><thead><tr><th>In</th><th>Predicted</th><th>Range</th><th>Level</th></tr></thead><tbody>{f.horizons.map((h) => (
+        <tr key={h.horizonSec}><td className="num">{h.horizonSec} s</td><td className="num">{perM2(predicted(h))}/m²</td><td className="num">{perM2(h.low)} to {perM2(h.high)}</td><td><LevelTag level={h.level} /></td></tr>))}</tbody></table>
+        <p className="dim">{f.mainCause && `${causeText(f.mainCause)}. `}Confidence {Math.round(f.confidence * 100)}%. {lacks("flow") ? "Uses the recent trend only, because entry and exit are not counted." : "Uses the recent trend and the balance of people entering and leaving."}</p></>}
       <h3>Why</h3>
       {r.reasons.length ? <ul className="plain">{r.reasons.map((x) => <li key={x.code + x.text}><span>{x.text}</span><code>{x.code}</code></li>)}</ul> : <p className="dim">Nothing unusual.</p>}
-      <h3>Assigned exits</h3>
-      {mine.length ? <ul className="plain">{mine.map((m) => <li key={m.exitId}><span>{venue.exits.find((e) => e.id === m.exitId)?.name}</span><span className="num">{Math.round(m.share * 100)}%</span></li>)}</ul> : <p className="dim">No active guidance. People use the nearest exit they know.</p>}
+      {live.run?.source === "simulation" && <><h3>Assigned exits</h3>
+      {mine.length ? <ul className="plain">{mine.map((m) => <li key={m.exitId}><span>{venue.exits.find((e) => e.id === m.exitId)?.name}</span><span className="num">{Math.round(m.share * 100)}%</span></li>)}</ul> : <p className="dim">No active guidance. People use the nearest exit they know.</p>}</>}
     </section>
   );
 }

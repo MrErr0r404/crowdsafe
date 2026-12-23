@@ -551,7 +551,7 @@
      "Total evacuation time: Guidance did better, 511.25 against 832.7 (median), in 10 of 10 seeds.",
      "Time for 95% to leave: Guidance did better, 426.1 against 742.85 (median), in 10 of 10 seeds.",
      "Peak local density: Guidance did better, 7.82 against 8.12 (median), in 7 of 10 seeds.",
-     "Time spent in red density: Guidance did better, 427756 against 738790 (median), in 10 of 10 seeds.",
+     "Time spent at high-risk density: Guidance did better, 427756 against 738790 (median), in 10 of 10 seeds.",
      "Reduced-mobility clearance: Guidance did better, 504.75 against 832.55 (median), in 10 of 10 seeds."
     ]
    }
@@ -1091,7 +1091,7 @@
      "Total evacuation time: Guidance did better, 335.15 against 442.3 (median), in 10 of 10 seeds.",
      "Time for 95% to leave: Guidance did better, 295.9 against 367.8 (median), in 10 of 10 seeds.",
      "Peak local density: no meaningful difference (7.82 and 7.82).",
-     "Time spent in red density: Guidance did better, 274621 against 366725 (median), in 10 of 10 seeds.",
+     "Time spent at high-risk density: Guidance did better, 274621 against 366725 (median), in 10 of 10 seeds.",
      "Reduced-mobility clearance: Guidance did better, 334.2 against 441.7 (median), in 10 of 10 seeds."
     ]
    }
@@ -1631,7 +1631,7 @@
      "Total evacuation time: Guidance did better, 262.05 against 279.5 (median), in 6 of 10 seeds.",
      "Time for 95% to leave: Guidance did better, 211.45 against 232.55 (median), in 10 of 10 seeds.",
      "Peak local density: no meaningful difference (6.9 and 6.9).",
-     "Time spent in red density: Guidance did better, 42791.5 against 60070 (median), in 10 of 10 seeds.",
+     "Time spent at high-risk density: Guidance did better, 42791.5 against 60070 (median), in 10 of 10 seeds.",
      "Reduced-mobility clearance: Guidance did better, 250.3 against 278.55 (median), in 9 of 10 seeds."
     ]
    }
@@ -2171,7 +2171,7 @@
      "Total evacuation time: Guidance did better, 306.25 against 354.05 (median), in 8 of 10 seeds.",
      "Time for 95% to leave: Guidance did better, 253.9 against 298.85 (median), in 10 of 10 seeds.",
      "Peak local density: no meaningful difference (7.36 and 7.36).",
-     "Time spent in red density: Guidance did better, 131603 against 184632 (median), in 10 of 10 seeds.",
+     "Time spent at high-risk density: Guidance did better, 131603 against 184632 (median), in 10 of 10 seeds.",
      "Reduced-mobility clearance: Guidance did better, 295.4 against 352 (median), in 10 of 10 seeds."
     ]
    }
@@ -2711,7 +2711,7 @@
      "Total evacuation time: Guidance did better, 336.3 against 385.15 (median), in 10 of 10 seeds.",
      "Time for 95% to leave: Guidance did better, 276.15 against 316.6 (median), in 10 of 10 seeds.",
      "Peak local density: no meaningful difference (7.36 and 7.36).",
-     "Time spent in red density: Guidance did better, 121472 against 146648 (median), in 10 of 10 seeds.",
+     "Time spent at high-risk density: Guidance did better, 121472 against 146648 (median), in 10 of 10 seeds.",
      "Reduced-mobility clearance: Guidance did better, 335.65 against 384.45 (median), in 10 of 10 seeds."
     ]
    }

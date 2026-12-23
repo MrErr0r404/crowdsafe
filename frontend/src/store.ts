@@ -21,6 +21,7 @@ interface State {
   link: Link;
   heardAt: number; // wall time of the last message of any kind
   zone: string | null;
+  horizon: number; // seconds ahead that the map shows; 0 is now
   toast: { text: string; bad: boolean } | null;
   set: (p: Partial<State>) => void;
   say: (text: string, bad?: boolean) => void;
@@ -45,7 +46,7 @@ let toastTimer = 0;
 export const useStore = create<State>((set, get) => ({
   user: null, notice: "", screen: fromHash(), palette: saved("palette", "standard"), venueId: saved("venueId", "demo-ground"),
   layers: { blueprint: false, heat: true, people: true, zones: true, routes: true, hazards: true, staff: false },
-  runId: "", venue: null, live: emptyLive(), link: "idle", heardAt: 0, zone: null, toast: null,
+  runId: "", venue: null, live: emptyLive(), link: "idle", heardAt: 0, zone: null, horizon: 0, toast: null,
   set: (p) => {
     set(p);
     if (p.screen) location.hash = `/${p.screen}`;
@@ -59,7 +60,7 @@ export const useStore = create<State>((set, get) => ({
   },
   openRun: (id, venue) => {
     get().closeRun();
-    set({ runId: id, venue, live: emptyLive(), zone: null });
+    set({ runId: id, venue, live: emptyLive(), zone: null, horizon: 0 });
     sessionStorage.setItem("runId", id);
     connect(id);
   },

@@ -22,8 +22,10 @@ class _Memory:
 
 
 class RiskEngine:
-    def __init__(self, venue: Venue, thresholds: Thresholds, exits_of: dict[str, list[str]]):
+    def __init__(self, venue: Venue, thresholds: Thresholds, exits_of: dict[str, list[str]],
+                 max_age: float = CFG["maxDataAgeSec"]):
         self.venue, self.thresholds, self.exits_of = venue, thresholds, exits_of
+        self.max_age = max_age
         self.zones = {z.id: z for z in venue.zones}
         self.exit_names = {e.id: e.name for e in venue.exits}
         self.mem: dict[str, _Memory] = {}
@@ -64,11 +66,11 @@ class RiskEngine:
             reasons.append(Reason(code=code, text=text, threshold=threshold,
                                   value=None if value is None else round(float(value), 2)))
 
-        if z.dataAgeSec > CFG["maxDataAgeSec"] or z.confidence < CFG["minConfidence"]:
-            if z.dataAgeSec > CFG["maxDataAgeSec"]:
-                why("DATA_STALE", f"Data is {z.dataAgeSec:.0f} s old.", z.dataAgeSec, CFG["maxDataAgeSec"])
+        if z.dataAgeSec > self.max_age or z.confidence < CFG["minConfidence"]:
+            if z.dataAgeSec > self.max_age:
+                why("DATA_STALE", f"Data is {z.dataAgeSec:.0f} s old.", z.dataAgeSec, self.max_age)
             if z.confidence < CFG["minConfidence"]:
-                why("LOW_CONFIDENCE", f"Data confidence is {z.confidence:.0%}.", z.confidence, CFG["minConfidence"])
+                why("LOW_CONFIDENCE", f"Data confidence is {z.confidence:.0%}." if z.confidence else "There is no usable data.", z.confidence, CFG["minConfidence"])
             m.raise_since = m.lower_since = m.red_since = None
             return RiskEvent(**base, level="unknown", score=0, reasonCodes=[r.code for r in reasons], reasons=reasons)
 
@@ -119,7 +121,7 @@ class RiskEngine:
         if hazard is not None and hazard <= CFG["hazardNearM"]:
             why("HAZARD_NEAR", f"A hazard is {hazard:.0f} m away.", hazard, CFG["hazardNearM"])
         if local >= b.yellow:
-            why("DENSITY_HIGH", f"Local density is {local:.1f} people/m² (red from {b.red:g}).", local, b.red)
+            why("DENSITY_HIGH", f"Local density is {local:.1f} people/m² (high risk from {b.red:g}).", local, b.red)
         if terms["trend"] > 0.1:
             why("DENSITY_RISING", f"Density may rise by {rise:.1f} people/m² within 60 s.", rise)
         if terms["slowdown"] > 0.5:

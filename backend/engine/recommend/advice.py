@@ -95,7 +95,7 @@ def inflow_advice(venue: Venue, state: CrowdState, risk: list[RiskEvent], foreca
         if now < total - 1 and calm:
             return dict(factor=1.0, max=total, zone=None,
                         action="Reopen all entrances at the normal rate.",
-                        why=f"Every zone is below {cfg['reopenDensityFactor']:.0%} of its red threshold.", risk="")
+                        why=f"Every zone is below {cfg['reopenDensityFactor']:.0%} of its high-risk density.", risk="")
         return None
     safe, r, z = min(hot, key=lambda h: (h[0], h[1].zoneId))
     factor = min(1.0, safe / total)
@@ -107,7 +107,7 @@ def inflow_advice(venue: Venue, state: CrowdState, risk: list[RiskEvent], foreca
     if factor >= factors_mean(venue, factors) - 0.05:
         return None
     verb = "Hold entry at all entrances" if factor == 0 else f"Slow entry to {factor:.0%} ({factor * total:.0f}/min)"
-    when = "is already red" if r.timeToRedSec == 0 else f"is forecast to turn red in about {r.timeToRedSec:.0f} s"
+    when = "is already at high risk" if r.timeToRedSec == 0 else f"is forecast to reach high risk in about {r.timeToRedSec:.0f} s"
     return dict(factor=factor, max=factor * total, zone=r.zoneId, action=f"{verb}.{note}",
                 why=f"{names[r.zoneId]} {when}: {z.inflowPerMin:.0f}/min enter, {z.outflowPerMin:.0f}/min leave, "
                     f"local density {z.densityLocal:.1f}/m². The safe inflow is about {safe:.0f}/min.",
@@ -122,7 +122,7 @@ def factors_mean(venue, factors):
 def inflow_limits(venue: Venue, factor: float) -> list[InflowLimit]:
     pct = CONFIG["inflow"]["reopenDensityFactor"]
     return [InflowLimit(entranceId=e.id, factor=factor, maxPerMin=round(e.ratePerMin * factor, 1),
-                        reopenWhen=f"Every zone is below {pct:.0%} of its red threshold") for e in venue.entrances]
+                        reopenWhen=f"Every zone is below {pct:.0%} of its high-risk density") for e in venue.entrances]
 
 
 # ---------- announcements ----------

@@ -7,14 +7,13 @@ from __future__ import annotations
 import time
 from typing import Any
 
-from . import ENGINE_VERSION
 from .config import CONFIG
-from .models import (Alert, AuditEntry, EvacuationPlan, RiskEvent, Run, Scenario, StaffTask, Thresholds, Venue,
-                     ZoneForecast, check_shares)
+from .models import EvacuationPlan, Run, Scenario, StaffTask, Thresholds, Venue, check_shares
+from .monitor import CommandError, Monitor
 from .plan.planner import (PlanContext, PlanTimeout, evaluate, finish_plan, graph_avoiding, hazard_distances, make_plan)
 from .predict.forecast import Predictor
 from .recommend.advice import (announcements, describe, inflow_advice, inflow_limits, minutes, shares_of, staff_tasks)
-from .risk.levels import density_level, rank
+from .risk.levels import rank
 from .risk.risk import RiskEngine
 from .sim.simulation import DT, Simulation
 from .venue.graph import build_graph
@@ -22,23 +21,14 @@ from .venue.graph import build_graph
 CFG = CONFIG["plan"]
 DANGER = {"exit_blocked", "exit_restricted", "exit_open", "fire", "medical", "barrier_failure"}
 OPERATOR_ACTIONS = {"report_incident", "update_incident", "clear_incident", "decide", "ack", "staff", "corridor", "propose"}
-CAUSE_ORDER = ["EXIT_BLOCKED", "HAZARD_NEAR", "COUNTERFLOW", "EXIT_OVERLOADED", "DENSITY_HIGH", "DENSITY_RISING",
-               "INFLOW_EXCEEDS_OUTFLOW", "QUEUE_GROWING", "SPEED_DROP", "DATA_STALE", "LOW_CONFIDENCE"]
 
 
-class CommandError(Exception):
-    def __init__(self, code: str, message: str, http: int = 422):
-        super().__init__(message)
-        self.code, self.message, self.http = code, message, http
+class RunSession(Monitor):
+    actions = OPERATOR_ACTIONS
 
-    def __reduce__(self):
-        return CommandError, (self.code, self.message, self.http)
-
-
-class RunSession:
     def __init__(self, venue: Venue, scenario: Scenario, thresholds: Thresholds, run: Run,
                  auto_delay: float | None = None, phased: bool = False):
-        self.venue, self.scenario, self.thresholds, self.run = venue, scenario, thresholds, run
+        self.scenario = scenario
         self.sim = Simulation(venue, scenario, run.seed)
         self.auto_delay, self.phased = auto_delay, phased
         graph = build_graph(venue, self.sim.grid)
@@ -50,20 +40,11 @@ class RunSession:
                 for z in sides:
                     near[z] |= set(sides) - {z}
         exits_of = {z: sorted(n for n in graph[z] if n in exits) for z in near}
-        self.risk_engine = RiskEngine(venue, thresholds, exits_of)
-        self.predictor = Predictor(near, exits_of)
-        self.names = {o.id: o.name for o in [*venue.zones, *venue.exits, *venue.entrances, *venue.obstacles]}
+        super().__init__(venue, thresholds, run, self.sim, RiskEngine(venue, thresholds, exits_of), Predictor(near, exits_of))
         self.plans: list[EvacuationPlan] = []
-        self.alerts: dict[str, Alert] = {}
         self.announcements: list = []
         self.staff: dict[str, StaffTask] = {}
-        self.risk: list[RiskEvent] = []
-        self.forecasts: dict[str, ZoneForecast] = {}
-        self.state = self.sim.get_state(run.id)
         self.red_at: dict[str, float] = {}
-        self._out: list[tuple[str, Any]] = []
-        self._audit: list[AuditEntry] = []
-        self._audit_no = self._alert_no = 0
         self._last_plan_check = -1e9
         self._trigger: str | None = None
         self._danger_since: float | None = None
@@ -72,25 +53,6 @@ class RunSession:
         self._inflow_quiet = -1e9
         self._last_eval: tuple[float, float] | None = None
         self._update_analytics()
-
-    # ---------- plumbing ----------
-    def emit(self, type_: str, payload):
-        self._out.append((type_, payload))
-
-    def drain(self) -> list[tuple[str, Any]]:
-        out, self._out = self._out, []
-        return out
-
-    def drain_audit(self) -> list[AuditEntry]:
-        out, self._audit = self._audit, []
-        return out
-
-    def audit(self, act, /, user="system", obj="", reason="", **snapshot):
-        self._audit_no += 1
-        self._audit.append(AuditEntry(
-            id=f"{self.run.id}:{self._audit_no}", runId=self.run.id, simTimeMs=self.sim.ms, userId=user, action=act,
-            objectId=obj, reason=reason, thresholdVersion=self.thresholds.version, engineVersion=ENGINE_VERSION,
-            snapshot=snapshot))
 
     def facts(self) -> dict:
         """The data a decision was based on, for the audit log."""
@@ -138,26 +100,26 @@ class RunSession:
         return self.sim.final_metrics()
 
     # ---------- analytics ----------
-    def _hazard_polygons(self):
-        return [i.polygonM for i in self.sim.incidents if i.active and i.type == "fire" and i.polygonM]
+    @property
+    def incidents(self):
+        return self.sim.incidents
 
     def _update_analytics(self):
-        self.state = self.sim.get_state(self.run.id)
-        bands = self.risk_engine.bands(self.state)
-        self.bands = bands
         self.hazard_m = hazard_distances(self.venue, self._hazard_polygons())
-        self.forecasts = self.predictor.update(self.state, bands, self.sim.outside_queue())
-        self.risk = self.risk_engine.update(self.state, bands, self.forecasts, self.hazard_m)
+        super()._update_analytics()
         for r in self.risk:
             if rank(r.level) >= 2:
                 self.red_at.setdefault(r.zoneId, self.sim.t)
+
+    def _hazard_polygons(self):
+        return [i.polygonM for i in self.sim.incidents if i.active and i.type == "fire" and i.polygonM]
 
     def analytics(self) -> dict:
         """The 1 Hz dashboard payload."""
         m, active = self.sim.metrics, self.plan("active")
         rm = self.sim.rm & self.sim.inside
         return dict(
-            state=self.state.model_dump(), risk=[r.model_dump() for r in self.risk], phase=self.sim.phase,
+            super().analytics(), phase=self.sim.phase,
             metrics=dict(remaining=self.state.remaining, exited=self.state.exited, total=m.total,
                          outsideQueue=self.sim.outside_queue(), peakDensity=round(m.peakLocalDensity, 2),
                          personSecRed=m.personSecRed, reducedMobilityRemaining=int(rm.sum()),
@@ -187,27 +149,9 @@ class RunSession:
         eta = self._last_eval[1]
         return None if eta < 0 else round(max(0, eta - (self.sim.t - self._last_eval[0])), 0)
 
-    # ---------- alerts ----------
     def _housekeeping(self):
         ms = self.sim.ms
-        for r in self.risk:
-            danger = rank(r.level) >= 2
-            soon = r.timeToRedSec is not None and 0 < r.timeToRedSec <= 60 and \
-                self.forecasts[r.zoneId].confidence >= 0.4
-            if danger or soon or r.level == "unknown":
-                self._raise_alert(r, predicted=soon and not danger)
-            else:
-                for a in self.alerts.values():
-                    if a.zoneId == r.zoneId and a.status != "resolved" and not a.cause.startswith("INCIDENT"):
-                        if rank(r.level) <= 1 and ms - a.lastMs >= 10_000:
-                            a.status = "resolved"
-                            self.emit("alert", a.model_dump())
-        for a in self.alerts.values():
-            if a.level == "critical" and a.status == "open" and not a.escalated and \
-                    ms - a.openedMs >= CONFIG["alerts"]["escalateAfterSec"] * 1000:
-                a.escalated = True
-                self.audit("alert_escalated", obj=a.id, title=a.title)
-                self.emit("alert", a.model_dump())
+        self._update_alerts()
         self._check_corridor()
         for p in self.plans:
             if p.status == "proposed" and ms >= p.expiresMs:
@@ -221,39 +165,6 @@ class RunSession:
             self.audit("plan_completed", obj=p.id)
             self.emit("plan_active", p.model_dump())
 
-    def _raise_alert(self, r: RiskEvent, predicted: bool):
-        code = next((c for c in CAUSE_ORDER if c in r.reasonCodes), "DENSITY_RISING")
-        group = code if code in ("EXIT_BLOCKED", "HAZARD_NEAR", "DATA_STALE", "LOW_CONFIDENCE") else "CROWDING"
-        name = self.names[r.zoneId]
-        density = next(z.densityLocal for z in self.state.zones if z.zoneId == r.zoneId)
-        by_score = r.level in ("red", "critical") and rank(density_level(density, self.bands[r.zoneId])) < rank(r.level)
-        basis = f"risk score {r.score:.0f}" if by_score else f"{density:.1f}/m²"
-        title = f"{name}: data is not reliable" if r.level == "unknown" else \
-            f"{name} may turn red in {r.timeToRedSec:.0f} s" if predicted else f"{name} is {r.level} ({basis})"
-        level = "yellow" if predicted or r.level == "unknown" else r.level
-        self._upsert(f"{r.zoneId}:{group}", dict(
-            zoneId=r.zoneId, zoneName=name, level=level, cause=code, title=title, reasons=r.reasons, predicted=predicted,
-            timeToRedSec=r.timeToRedSec, confidence=min(r.confidence, self.forecasts[r.zoneId].confidence if predicted else 1)))
-
-    def _upsert(self, key: str, data: dict):
-        ms, a = self.sim.ms, self.alerts.get(key)
-        if a is None or a.status == "resolved":
-            self._alert_no += 1
-            a = self.alerts[key] = Alert(id=f"a{self._alert_no}", runId=self.run.id, openedMs=ms, lastMs=ms,
-                                         count=a.count + 1 if a else 1, **data)
-            self.audit("alert_opened", obj=a.id, title=a.title, level=a.level, predicted=a.predicted)
-            self.emit("alert", a.model_dump())
-            return
-        worse = rank(data["level"]) > rank(a.level) or (a.predicted and not data["predicted"])
-        changed = worse or rank(data["level"]) != rank(a.level)
-        for k, v in data.items():
-            setattr(a, k, v)
-        a.lastMs = ms
-        if worse:  # a more serious state needs a new acknowledgement
-            a.status, a.openedMs, a.escalated = "open", ms, False
-        if changed or ms % 5000 == 0:
-            self.emit("alert", a.model_dump())
-
     def _check_corridor(self):
         if not self.sim.reserved.any():
             return
@@ -266,8 +177,7 @@ class RunSession:
             self._upsert("INCIDENT:corridor", dict(level="red", cause="INCIDENT_CORRIDOR", predicted=False,
                          title=f"The responder route is congested: {dense} people above {limit:g}/m²"))
         elif (a := self.alerts.get("INCIDENT:corridor")) and a.status != "resolved":
-            a.status = "resolved"
-            self.emit("alert", a.model_dump())
+            self._resolve(a)
 
     def _update_staff(self):
         fresh = {s.id: s for s in staff_tasks(self.venue, self.state, self.risk, self.sim.phase == "egress")}
@@ -320,7 +230,7 @@ class RunSession:
         if trigger is None:
             for r in self.risk:
                 if r.level in ("red", "critical") and self.red_at.get(r.zoneId) == t:
-                    trigger = f"{self.names[r.zoneId]} entered red"
+                    trigger = f"{self.names[r.zoneId]} reached high risk"
         if trigger is None:
             for e in self.state.exits:
                 if e.capacityPerMin:
@@ -355,8 +265,7 @@ class RunSession:
                          title="No safe exit is available. Contact the emergency services now."))
             return None
         if (a := self.alerts.get("INCIDENT:noexit")) and a.status != "resolved":
-            a.status = "resolved"
-            self.emit("alert", a.model_dump())
+            self._resolve(a)
         current = evaluate(ctx, old or None)
         danger = danger or any(ctx.capacity.get(e, 0) <= 0 for p in old.values() for e in p)
         gain = (current.objective - draft.evaluation.objective) / max(current.objective, 1)
@@ -453,19 +362,10 @@ class RunSession:
 
     def command(self, name: str, user: str, role: str, args: dict) -> Any:
         """Operator entry point. Role checks are repeated here so no caller can skip them."""
-        if name not in OPERATOR_ACTIONS:
-            raise CommandError("UNKNOWN_COMMAND", f"Unknown command '{name}'.", 404)
-        if role not in ("operator", "supervisor"):
-            raise CommandError("FORBIDDEN", "This action needs an operator or a supervisor.", 403)
-        if name == "decide":
+        if name == "decide" and role in ("operator", "supervisor"):
             return self.decide(args["planId"], args["version"], args["decision"], user, role, args.get("reason", ""),
                                args.get("assignments")).model_dump()
-        try:
-            return getattr(self, f"_cmd_{name}")(user, role, **args)
-        except KeyError as e:
-            raise CommandError("NOT_FOUND", f"{e.args[0]} was not found.", 404) from e
-        except (ValueError, TypeError) as e:
-            raise CommandError("INVALID_INPUT", str(e)) from e
+        return super().command(name, user, role, args)
 
     def _cmd_report_incident(self, user, role, type, targetId="", params=None):
         if type == "egress_start" and role != "supervisor":
@@ -485,8 +385,7 @@ class RunSession:
         inc = self.sim.clear_incident(incidentId)
         a = self.alerts.get(f"INCIDENT:{incidentId}")
         if a:
-            a.status = "resolved"
-            self.emit("alert", a.model_dump())
+            self._resolve(a)
         return self._incident_changed(inc, user, "incident_cleared")
 
     def _incident_changed(self, inc, user, action):
@@ -496,16 +395,6 @@ class RunSession:
             self._trigger = action.replace("_", " ")
         self._last_eval = None
         return inc.model_dump()
-
-    def _cmd_ack(self, user, role, alertId):
-        a = next((a for a in self.alerts.values() if a.id == alertId), None)
-        if a is None:
-            raise KeyError("The alert")
-        if a.status == "open":
-            a.status = "acknowledged"
-            self.audit("alert_acknowledged", user, a.id, title=a.title)
-            self.emit("alert", a.model_dump())
-        return a.model_dump()
 
     def _cmd_staff(self, user, role, taskId, status, steward=""):
         s = self.staff[taskId] if taskId in self.staff else None
@@ -627,8 +516,7 @@ class RunSession:
     # ---------- views ----------
     def snapshot(self) -> dict:
         return dict(
-            run=self.run.model_dump(), analytics=self.analytics(), forecasts=[f.model_dump() for f in self.forecasts.values()],
-            alerts=[a.model_dump() for a in self.alerts.values()], incidents=[i.model_dump() for i in self.sim.incidents],
+            super().snapshot(),
             plans=[p.model_dump() for p in self.plans[-20:]], announcements=[a.model_dump() for a in self.announcements],
             staff=[s.model_dump() for s in self.staff.values()], corridorM=self.sim.responder_corridor or [],
             obstacles=[o.model_dump() for o in self.sim.venue.obstacles])

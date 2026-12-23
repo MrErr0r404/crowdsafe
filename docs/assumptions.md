@@ -49,6 +49,14 @@
 - The queue model keeps admitting people after the pause time, so waits after it would be longer than shown.
 - The simulator check starts five minutes before entry ends or must pause, with people already spread evenly over their zones. Standing people do not step aside, so crowding where arrivals meet them may be overstated.
 
+## Real counts
+
+- Counts are trusted as given. A zone is unknown until it is counted, and again when its last count is over 120 s old.
+- Density is the count divided by the zone's drawn area. Obstacles are not subtracted. Without a densest-spot value the average is used, and data confidence falls from 80% to 60%.
+- The forecast needs three counts of a zone to see a trend. Without entry and exit numbers it uses the trend alone.
+- The zone's own setting decides between walking and standing levels, because counts do not show movement.
+- No early alert is raised below 40% forecast confidence.
+
 ## Video counting
 
 - The camera does not move, and each marked area is a flat rectangle of floor with correctly measured sides.

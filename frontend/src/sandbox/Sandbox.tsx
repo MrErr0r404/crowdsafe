@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { post } from "../api";
 import { can, Empty, Failed, Loading } from "../components/ui";
-import { clock, duration, planWith } from "../live/model";
+import { clock, duration, isCounted, planWith } from "../live/model";
 import { useStore } from "../store";
 
 interface Outcome {
@@ -21,6 +21,7 @@ export default function Sandbox() {
   const [error, setError] = useState("");
   const a = live.analytics;
   if (!runId || !venue || !a) return <div className="page"><h1>What-if sandbox</h1><Empty title="No run is open.">The sandbox copies a live run and tries actions on the copy. <button onClick={() => set({ screen: "live" })}>Go to live operations</button></Empty></div>;
+  if (isCounted(live.run)) return <div className="page"><h1>What-if sandbox</h1><Empty title="This run shows real counts.">Actions can only be tried on a simulated run.</Empty></div>;
   const plan = planWith(live, "proposed");
   const choices: Choice[] = [];
   if (plan) choices.push({ key: "plan", label: `Approve plan ${plan.id}`, body: { type: "approve_plan", planId: plan.id } });
@@ -46,7 +47,7 @@ export default function Sandbox() {
   const rows: [string, (o: Outcome) => number, (o: Outcome) => string][] = [
     ["People still inside", (o) => o.remaining, (o) => o.remaining.toLocaleString("en-IN")],
     ["Highest local density", (o) => o.peakDensity, (o) => `${o.peakDensity.toFixed(1)}/m²`],
-    ["Time spent in red density", (o) => o.personSecRed, (o) => `${o.personSecRed.toLocaleString("en-IN")} person-s`],
+    ["Time spent at high-risk density", (o) => o.personSecRed, (o) => `${o.personSecRed.toLocaleString("en-IN")} person-s`],
     ["Time spent in critical density", (o) => o.personSecCritical, (o) => `${o.personSecCritical.toLocaleString("en-IN")} person-s`],
     ["Estimated time to clear after that", (o) => o.remainingClearanceSec ?? (o.remaining ? 1e9 : 0), (o) => (o.remaining ? duration(o.remainingClearanceSec) : "Clear")],
     ["Waiting outside", (o) => o.outsideQueue, (o) => String(o.outsideQueue)],

@@ -50,7 +50,7 @@ def summarize(pairs: list[dict]) -> dict:
 def verdict(m: dict, n: int) -> list[str]:
     """Plain statements in both directions. A faster plan that is denser says so."""
     label = {"evacuationTimeSec": "Total evacuation time", "t95Sec": "Time for 95% to leave",
-             "peakLocalDensity": "Peak local density", "personSecRed": "Time spent in red density",
+             "peakLocalDensity": "Peak local density", "personSecRed": "Time spent at high-risk density",
              "reducedMobilityClearanceSec": "Reduced-mobility clearance"}
     out = []
     for k, name in label.items():
