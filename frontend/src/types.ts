@@ -33,6 +33,8 @@ export interface Arrivals {
   count: number;
   durationSec: number;
   destinations: (ZoneShare)[];
+  profile: (number)[];
+  entrances: (EntranceShare)[];
 }
 
 export interface Assignment {
@@ -72,6 +74,28 @@ export interface Entrance {
   name: string;
   segmentM: [[number, number], [number, number]];
   ratePerMin: number;
+}
+
+export interface EntranceShare {
+  entranceId: string;
+  share: number;
+}
+
+export interface EntryGate {
+  entranceId: string;
+  lanes: number;
+  share: number;
+  spaceM2: number;
+}
+
+export interface EntryPlan {
+  people: number;
+  durationMin: number;
+  profile: (number)[];
+  lanePerMin: number;
+  maxWaitMin: number;
+  gates: (EntryGate)[];
+  destinations: (ZoneShare)[];
 }
 
 export interface EvacuationPlan {

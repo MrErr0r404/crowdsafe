@@ -253,3 +253,13 @@ def test_idle_runs_make_room_for_new_ones(op):
     first = op.get(f"/api/v1/runs/{ids[0]}").json()
     assert first["run"]["status"] == "failed" and "room" in first["note"] and not first["active"]
     assert op.get(f"/api/v1/runs/{ids[-1]}").json()["active"]
+
+
+def test_entry_plan_and_its_simulator_check(op):
+    v, _ = make(op)
+    body = dict(people=500, durationMin=10, lanePerMin=10, maxWaitMin=2, gates=[dict(entranceId="in", lanes=5, share=1)])
+    r = op.post(f"/api/v1/venues/{v['id']}/entry-plan", json=body)
+    assert r.status_code == 200 and r.json()["gates"][0]["lanesNeeded"] == 5
+    sim = op.post(f"/api/v1/venues/{v['id']}/entry-plan/simulate", json=body).json()
+    assert sim["people"] == 500 and {z["zoneId"] for z in sim["zones"]} == {"w", "e"}
+    assert op.post(f"/api/v1/venues/{v['id']}/entry-plan", json=dict(body, people=0)).status_code == 422

@@ -25,6 +25,7 @@ flowchart TD
 - Operator commands go to the worker and come back with a result. The API stores audit entries before it answers.
 - `engine/video.py` is a second source of `CrowdState`. It counts people once a second in a recorded video and uses the same risk engine and forecast. It does not feed live runs, plans or alerts.
 - Each video is decoded in its own process, so a broken file cannot stop the API or a live run.
+- `engine/plan/entry.py` is the entry planner. Queue formulas give the answer; an optional check plays the fullest minutes in the simulator. Nothing is saved, and it does not control live runs.
 - A sensor source would also need to produce only `CrowdState`.
 
 ## Decision flow

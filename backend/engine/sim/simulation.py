@@ -101,7 +101,8 @@ class Simulation:
 
         # Groups first, so members share a start area, speed, guidance and reaction.
         sizes: list[int] = []
-        for total in (n0, n1):
+        initial_groups = 0
+        for part, total in enumerate((n0, n1)):
             left, grouped = total, int(round(total * sc.groupShare))
             while grouped >= 2:
                 s = min(int(rng.integers(2, 6)), grouped)
@@ -109,8 +110,10 @@ class Simulation:
                 grouped -= s
                 left -= s
             sizes += [1] * left
-            if total == n0:
+            if part == 0:
                 initial_groups = len(sizes)
+            else:  # arrival times follow this order, so groups and people on their own must be mixed
+                sizes[initial_groups:] = rng.permutation(sizes[initial_groups:]).tolist() if total else []
         sizes_a = np.array(sizes)
         ng = len(sizes_a)
         self.group = np.repeat(np.arange(ng), sizes_a)
@@ -159,10 +162,20 @@ class Simulation:
         self.stop_at = rng.random(n)
         self.dest = g_zone[self.group]
         arrive = np.zeros(ng)
-        arrive[initial_groups:] = np.sort(rng.random(ng - initial_groups)) * sc.arrivals.durationSec
+        when = np.sort(rng.random(ng - initial_groups))
+        if profile := sc.arrivals.profile:
+            done = np.cumsum([0, *profile]) / sum(profile)
+            when = np.interp(when, done, np.linspace(0, 1, len(done)))
+        arrive[initial_groups:] = when * sc.arrivals.durationSec
         self.arrive_at = arrive[self.group]
         nent = max(len(self.venue.entrances), 1)
-        self.entrance = (np.arange(ng) % nent)[self.group]
+        gate = np.arange(ng) % nent
+        if sc.arrivals.entrances:
+            share = {e.entranceId: e.share for e in sc.arrivals.entrances}
+            upto = np.cumsum([share.get(e.id, 0) for e in self.venue.entrances])
+            # Golden-ratio steps mix the gates evenly over time without using the random stream.
+            gate = np.searchsorted(upto / upto[-1], np.arange(ng) * 0.6180339887 % 1, side="right")
+        self.entrance = gate[self.group]
         self.state = np.full(n, DWELL, np.int8)
         self.state[n0:] = PENDING
         self.resume = self.state.copy()

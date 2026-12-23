@@ -23,8 +23,10 @@ from app.videos import check_video
 from engine import ENGINE_VERSION
 from engine.compare.runner import run_fork, run_one, safety_audit, summarize
 from engine.config import CONFIG, PERSON_MODEL, default_thresholds
-from engine.models import AuditEntry, Run, Scenario, Thresholds, ValidationResult, Venue, utcnow
+from engine.models import AuditEntry, EntryPlan, Run, Scenario, Thresholds, ValidationResult, Venue, utcnow
+from engine.plan.entry import busiest_window, plan_entry, simulate_entry
 from engine.plan.planner import make_fallback
+from engine.risk.levels import rank
 from engine.session import CommandError
 from engine.venue.graph import build_graph
 from engine.venue.grid import build_grid
@@ -209,6 +211,27 @@ def venue_graph(vid: str, request: Request, user=Viewer):
 @router.post("/venues/{vid}/audit")
 def audit_venue(vid: str, body: rq.AuditRequest, request: Request, user=Viewer):
     return safety_audit(_valid_venue(request.app.state.store, vid), body.people, body.targetSec)
+
+
+@router.post("/venues/{vid}/entry-plan")
+def entry_plan(vid: str, body: EntryPlan, request: Request, user=Viewer):
+    return plan_entry(_valid_venue(request.app.state.store, vid), body)
+
+
+@router.post("/venues/{vid}/entry-plan/simulate")
+async def simulate_entry_plan(vid: str, body: EntryPlan, request: Request, user=Operator):
+    """Plays the fullest minutes three times with different random people. Keeps the worst result for each zone."""
+    st = request.app.state
+    limit(("entry", user.name), 6, 60)
+    v = await asyncio.to_thread(_valid_venue, st.store, vid)
+    v, sc, start = busiest_window(v, body)
+    loop, th = asyncio.get_running_loop(), current_thresholds(st.store)
+    runs = await asyncio.gather(*(loop.run_in_executor(st.runs.compare_pool, simulate_entry, v, sc, th, seed) for seed in (1, 2, 3)))
+    names = {z.id: z.name for z in v.zones}
+    zones = [dict(max((r[z] for r in runs), key=lambda w: (rank(w["level"]), w["density"])), zoneId=z, name=names[z],
+                  density=max(r[z]["density"] for r in runs)) for z in runs[0]]
+    return dict(simulated=True, fromMin=round(start, 1), toMin=round(start + sc.arrivals.durationSec / 60, 1), zones=zones,
+                people=sc.crowdSize + sc.arrivals.count)
 
 
 @router.post("/venues/{vid}/fallback")

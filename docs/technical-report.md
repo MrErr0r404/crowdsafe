@@ -54,7 +54,20 @@ The two estimate rows compare a queue formula with the agent model for one seed.
 
 ## Forecast quality
 
-See the last table in [results.md](results.md). The combined forecast catches about nine in ten changes to red, but roughly one warning in three is false, and the typical warning time is only about 15 s. The trend method alone has fewer false alarms at almost the same recall. The brief asks for the higher of the two forecasts, so that is what runs. A stricter rule for showing warnings is the best next improvement.
+See the last table in [results.md](results.md). The combined forecast catches about nine in ten changes to red, but about three warnings in ten are false, and the typical warning time is only about 18 s. (It was 35% and 15 s before the arrival fix described under Entry planner. The forecast did not change; the simulated crowds did.) The trend method alone has fewer false alarms at almost the same recall. The brief asks for the higher of the two forecasts, so that is what runs. A stricter rule for showing warnings is the best next improvement.
+
+## Entry planner
+
+Each gate is a queue: people arrive by the given pattern and leave at lanes × lane speed. The lanes needed are the fewest that keep both the wait and the queue inside their limits. For 3,000 people in 60 minutes at 10 people per lane per minute, the tests check these against hand calculations:
+
+| Arrivals | Lanes | Longest wait | Lanes for no queue |
+|---|---|---|---|
+| Even | 4 | 15 min | 5 |
+| 75% in the second half | 5 | 15 min | 8 |
+
+It has not been compared with a real gate. Lane speed and arrival pattern decide the result, so measure both.
+
+**A fault it exposed:** people arriving during a simulated run were ordered groups first, then people on their own, so "even" arrivals came mostly early. This is fixed. It changed only runs with arrivals, which in the published results means the arrival-surge part of the forecast table. That table has been measured again.
 
 ## Video counting
 

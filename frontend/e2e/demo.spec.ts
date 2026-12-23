@@ -78,7 +78,7 @@ test("every screen loads without a console error", async ({ page }) => {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !m.text().includes("401")) errors.push(m.text()); });
   await signIn(page, "Supervisor");
-  for (const name of ["Venue editor", "Safety audit", "Live operations", "What-if sandbox", "Video count", "Compare", "Replay and report", "Settings"]) {
+  for (const name of ["Venue editor", "Safety audit", "Entry planner", "Live operations", "What-if sandbox", "Video count", "Compare", "Replay and report", "Settings"]) {
     await page.getByRole("link", { name }).click();
     await expect(page.getByRole("link", { name })).toHaveAttribute("aria-current", "page");
     await page.waitForTimeout(400);
@@ -120,4 +120,21 @@ test("mark an area in a video and count it", async ({ page }) => {
   await expect(page.getByText("2.0 people")).toBeVisible();
   await page.getByRole("button", { name: "Delete this count" }).click();
   await expect(page.getByText("Video count deleted.")).toBeVisible();
+});
+
+test("plan entry, fix the gates and check it in the simulator", async ({ page }) => {
+  await signIn(page, "Operator");
+  await page.getByRole("link", { name: "Entry planner" }).click();
+  const lanes = page.getByRole("spinbutton", { name: /, lanes$/ });
+  await expect(lanes).toHaveCount(2);
+  await page.getByLabel("Longest wait you accept").fill("0");
+  await page.getByRole("button", { name: "Plan entry" }).click();
+  await expect(page.getByText("Long wait at Gate South")).toBeVisible();
+  await expect(page.getByText("you have 6")).toBeVisible();
+  // 3,000 people, 75% in the last half hour: 75 a minute, so 4 lanes of 10 at each of the two gates.
+  for (const i of [0, 1]) await lanes.nth(i).fill("4");
+  await page.getByRole("button", { name: "Plan entry" }).click();
+  await expect(page.getByText("The queues stay inside your limits")).toBeVisible();
+  await page.getByRole("button", { name: "Check crowding in the simulator" }).click();
+  await expect(page.getByText("The worst of three runs with 3,000 people.")).toBeVisible({ timeout: 180_000 });
 });

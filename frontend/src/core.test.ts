@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { commit, redo, rescale, scaleFrom, snap, start, undo, type P } from "./editor/geometry";
+import { clockAfter, minutesBetween, percents, shares } from "./entry/model";
 import { clock, emptyLive, parseFrame, planWith, reduce, sortedAlerts, type Message } from "./live/model";
 import type { Venue } from "./types";
 import { changes, sampleAt, type Sample } from "./video/model";
@@ -88,4 +89,18 @@ describe("video count", () => {
     expect(sampleAt([], 1)).toBeUndefined();
   });
   it("lists level changes only", () => expect(changes(s).map((c) => [c.t, c.zone.level, c.worse])).toEqual([[1, "yellow", true], [3, "green", false]]));
+});
+
+describe("entry planner", () => {
+  it("counts minutes past midnight", () => {
+    expect(minutesBetween("23:30", "00:15")).toBe(45);
+    expect(clockAfter("23:30", 44.6)).toBe("00:15");
+  });
+  it("only accepts percentages that total 100", () => {
+    expect(shares([25, 75])).toEqual([0.25, 0.75]);
+    expect(shares([50, 40])).toBeNull();
+    expect(shares([120, -20])).toBeNull();
+    expect(percents([1, 1, 1]).reduce((a, b) => a + b)).toBe(100);
+    expect(percents([1, 0, 0])).toEqual([100, 0, 0]);
+  });
 });

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { get, post } from "../api";
-import { can, Empty, Failed, Loading, useLoad } from "../components/ui";
+import { can, Empty, Failed, Loading, useLoad, Verdict } from "../components/ui";
 import { duration } from "../live/model";
 import { useStore } from "../store";
 import type { Venue } from "../types";
@@ -11,9 +11,6 @@ interface Result {
   routes: { zoneId: string; exitId: string; share: number; narrowestM: number; at: string }[];
   findings: { result: string; title: string; detail: string; fix: string }[];
 }
-const WORD: Record<string, string> = { pass: "Pass", warning: "Warning", fail: "Fail" };
-const MARK: Record<string, string> = { pass: "●", warning: "▲", fail: "◆" };
-const Verdict = ({ r }: { r: string }) => <span className={`verdict ${r}`}>{MARK[r]} {WORD[r]}</span>;
 
 export default function Audit() {
   const { venueId, set, user, say } = useStore();

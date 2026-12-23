@@ -9,6 +9,8 @@ Sign in with `POST /auth/login` or `POST /auth/demo`. The session is an HttpOnly
 | GET, POST `/venues`; GET, PUT, DELETE `/venues/{id}` | viewer reads, operator writes, supervisor deletes | Manage venues. A stale `updatedAt` gives 409. |
 | POST `/venues/{id}/blueprint` | operator | PNG, JPG or SVG, 20 MB at most |
 | POST `/venues/{id}/validate`, `/graph`, `/audit` | viewer | Checks, navigation graph, safety audit |
+| POST `/venues/{id}/entry-plan` | viewer | Lanes, queues, pause time and what-ifs for a planned event |
+| POST `/venues/{id}/entry-plan/simulate` | operator | Crowding in the fullest five minutes, worst of three runs, 20,000 people at most |
 | POST `/venues/{id}/fallback` | supervisor | Compute and approve the static plan |
 | GET, POST `/scenarios`; GET, PUT, DELETE `/scenarios/{id}` | operator writes | Manage scenarios |
 | GET, POST `/runs`; GET, DELETE `/runs/{id}` | operator creates, supervisor deletes | Runs |

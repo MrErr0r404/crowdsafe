@@ -118,6 +118,6 @@ Guidance includes a 10 s approval delay. Median (range).
 
 | Method | Precision | Recall | Median warning | False alarms per simulated hour |
 |---|---|---|---|---|
-| combined | 65% | 91% (156 of 172) | 15.0 s | 18.99 |
-| trend | 70% | 90% (154 of 172) | 15.0 s | 15.65 |
-| flow | 70% | 63% (109 of 172) | 15 s | 10.02 |
+| combined | 70% | 91% (168 of 185) | 18.0 s | 16.48 |
+| trend | 74% | 90% (166 of 185) | 17.0 s | 14.19 |
+| flow | 76% | 65% (120 of 185) | 19.0 s | 8.35 |

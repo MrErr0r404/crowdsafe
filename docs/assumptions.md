@@ -38,6 +38,17 @@
 - The time range assumes full compliance at the low end, and 60% compliance, 80% exit flow and 80% walking speed at the high end.
 - A plan is rejected if a whole zone's average would reach critical. Dense queues at exits are normal and do not reject a plan.
 
+## Entry planner
+
+- People arrive at a steady rate within each part of the period, and nobody is waiting when the gates open. If a queue forms earlier, the real wait is longer.
+- Each lane keeps the same speed all the time. Everyone waits; nobody gives up or changes gate.
+- A lane takes 1 m of gate width. A queue holds 2 people/m² safely. Both need checking on site.
+- Nobody leaves before the event starts. Zones without a set capacity count as 1 person/m².
+- If a gate fails, it is closed for the whole period and its people split over the others in their usual proportions.
+- "Timed arrival slots" assumes 80% keep to an evenly spread slot and the rest arrive as before.
+- The queue model keeps admitting people after the pause time, so waits after it would be longer than shown.
+- The simulator check starts five minutes before entry ends or must pause, with people already spread evenly over their zones. Standing people do not step aside, so crowding where arrivals meet them may be overstated.
+
 ## Video counting
 
 - The camera does not move, and each marked area is a flat rectangle of floor with correctly measured sides.
@@ -48,7 +59,7 @@
 
 ## Needs calibration before any real use
 
-Density levels, score weights, replan limits, 48 people/m/min on steps, compliance, group share, reaction delay, reduced-mobility speed, hotspot size of 10 people, and every value in `backend/engine/config/defaults.json`. A qualified crowd-safety professional must review them.
+Density levels, score weights, lane width and queue density in the entry planner, replan limits, 48 people/m/min on steps, compliance, group share, reaction delay, reduced-mobility speed, hotspot size of 10 people, and every value in `backend/engine/config/defaults.json`. A qualified crowd-safety professional must review them.
 
 ## Announcements
 

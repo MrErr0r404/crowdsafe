@@ -115,6 +115,10 @@ def validate(v: Venue, scenario: Scenario | None = None) -> ValidationResult:
         for d in [*scenario.distribution, *scenario.arrivals.destinations]:
             if d.zoneId not in index and d.share > 0:
                 add("error", "SPAWN_INVALID", f"The crowd is placed in '{d.zoneId}', which is not walkable.", d.zoneId)
+        gates = {e.id for e in v.entrances}
+        for d in scenario.arrivals.entrances:
+            if d.entranceId not in gates:
+                add("error", "ENTRANCE_UNKNOWN", f"People arrive at '{d.entranceId}', which is not an entrance.", d.entranceId)
         for d in scenario.distribution:
             z, n = index.get(d.zoneId), d.share * scenario.crowdSize
             if z and z.capacity and n > z.capacity:

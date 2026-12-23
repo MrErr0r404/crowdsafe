@@ -40,7 +40,7 @@ label.check { display: flex; gap: 8px; align-items: center; color: var(--text); 
 .buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .seg { display: inline-flex; }
 .seg button { border-radius: 0; margin-left: -1px; }
-.seg button[aria-pressed="true"], .tools button[aria-pressed="true"], .tabs button[aria-selected="true"] { background: #d7e3ea; color: #10161a; font-weight: 600; }
+.seg button[aria-pressed="true"], .entry button[aria-pressed="true"], .tools button[aria-pressed="true"], .tabs button[aria-selected="true"] { background: #d7e3ea; color: #10161a; font-weight: 600; }
 table { border-collapse: collapse; width: 100%; margin-bottom: 12px; }
 th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--dim); font-weight: 400; }

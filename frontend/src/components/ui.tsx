@@ -30,6 +30,10 @@ export const LevelTag = ({ level }: { level: Level }) => (
   <span className="level"><LevelIcon level={level} /> {LEVEL_TEXT[level]}</span>
 );
 
+const WORD: Record<string, string> = { pass: "Pass", warning: "Warning", fail: "Fail" };
+const MARK: Record<string, string> = { pass: "●", warning: "▲", fail: "◆" };
+export const Verdict = ({ r }: { r: string }) => <span className={`verdict ${r}`}>{MARK[r]} {WORD[r]}</span>;
+
 export const Loading = ({ what = "Loading" }: { what?: string }) => <div className="state" role="status"><span className="spinner" /> {what}</div>;
 export const Empty = ({ title, children }: { title: string; children?: ReactNode }) => (
   <div className="state"><strong>{title}</strong><div>{children}</div></div>

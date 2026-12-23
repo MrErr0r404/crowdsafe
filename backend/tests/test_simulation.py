@@ -145,10 +145,10 @@ def test_fire_grows_closes_an_exit_and_is_avoided():
 
 
 def test_arrivals_enter_and_settle():
-    sim = Simulation(small_venue(), small_scenario(crowdSize=100, egressStartSec=None, timeLimitSec=90, arrivals=dict(
+    sim = Simulation(small_venue(), small_scenario(crowdSize=100, egressStartSec=None, timeLimitSec=150, arrivals=dict(
         count=80, durationSec=20, destinations=[dict(zoneId="e", share=1)])))
     assert sim.metrics.total == 100
-    run(sim, 90, balance)
+    run(sim, 150, balance)
     assert sim.metrics.total == 180 and not (sim.state == PENDING).any()
     assert (sim.state == ARRIVING).mean() < 0.05
     assert sim.finished()
