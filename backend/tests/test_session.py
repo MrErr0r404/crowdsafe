@@ -2,80 +2,12 @@ import pickle
 
 import numpy as np
 import pytest
-from conftest import box, load, session, small_scenario, small_venue
+from conftest import blocked, box, load, session, small_scenario, small_venue
 
 from engine import session as session_module
-from engine.compare.runner import fork, run_fork, run_one, summarize
-from engine.config import default_thresholds
-from engine.models import EvacuationPlan, Scenario
-from engine.plan.planner import PlanContext, PlanTimeout, evaluate, make_plan
-from engine.recommend.advice import direction
-from engine.session import CommandError
-from engine.venue.graph import build_graph
-from engine.venue.grid import build_grid
-
-
-def context(v=None, counts=None, caps=None, **kw):
-    v = v or small_venue()
-    g = build_grid(v)
-    caps = caps if caps is not None else {e.id: e.capacityPerMin for e in v.exits}
-    return PlanContext(v, g, build_graph(v, g), counts or {"w": 300, "e": 100}, {}, caps, **kw)
-
-
-# ---------- planner ----------
-def test_planner_splits_load_by_capacity():
-    d = make_plan(context(counts={"w": 600, "e": 0}, compliance=1.0))
-    assert d.valid and set(d.shares["w"]) == {"x1", "x2"}
-    assert d.evaluation.eta < evaluate(context(counts={"w": 600, "e": 0}), None).eta
-    for z in d.shares:
-        assert sum(d.shares[z].values()) == pytest.approx(1)
-    assert d.eta_range[0] <= d.evaluation.eta <= d.eta_range[1]
-
-
-def test_planner_handles_no_exit():
-    assert make_plan(context(caps={"x1": 0, "x2": 0})) is None
-
-
-def test_planner_deadline():
-    with pytest.raises(PlanTimeout):
-        make_plan(context(deadline=0.0))
-
-
-def test_planner_never_assigns_a_closed_exit():
-    d = make_plan(context(caps={"x1": 0, "x2": 120}))
-    assert {a.exitId for a in d.assignments} == {"x2"}
-
-
-def test_plan_predicting_a_new_critical_zone_is_not_valid():
-    d = make_plan(context(counts={"w": 3000, "e": 10}, caps={"x1": 0, "x2": 20}))
-    assert not d.valid and any("critical" in v for v in d.violations)
-
-
-def test_phased_release_holds_far_zones_but_not_those_near_a_hazard():
-    calm = make_plan(context(counts={"w": 600, "e": 600}, caps={"x1": 180, "x2": 0}), phased=True)
-    by = {a.zoneId: a.releaseAtSec for a in calm.assignments}
-    assert by["w"] == 0 and by["e"] > 30
-    near = make_plan(context(counts={"w": 600, "e": 600}, caps={"x1": 180, "x2": 0}, hazard_m={"e": 2, "w": 12}), phased=True)
-    assert all(a.releaseAtSec == 0 for a in near.assignments) and near.release_order[0] == "e"
-
-
-def test_plan_shares_must_total_one():
-    with pytest.raises(ValueError, match="total 1"):
-        EvacuationPlan(id="p", runId="r", version=1, status="proposed", assignments=[dict(zoneId="w", exitId="x1", share=.5)])
-
-
-def test_directions_face_the_stage(ground):
-    assert direction(ground, "z_d", "exit_a") == "left" and direction(ground, "z_d", "exit_c") == "right"
-    assert direction(ground, "z_d", "exit_b") == "behind"
-
-
-# ---------- operator flow ----------
-def blocked(**kw):
-    sc = small_scenario(crowdSize=400, distribution=[dict(zoneId="w", share=.8), dict(zoneId="e", share=.2)], **kw)
-    s = session(scenario=sc)
-    s.run_for(5)
-    s.command("report_incident", "op", "operator", dict(type="exit_blocked", targetId="x1"))
-    return s
+from engine.models import Scenario
+from engine.monitor import CommandError
+from engine.plan.planner import PlanTimeout
 
 
 def test_blocked_exit_proposes_a_plan_and_alert_at_once():
@@ -160,20 +92,6 @@ def test_modify_checks_shares_exits_and_reason():
     assert out["status"] == "active" and len(out["assignments"]) == 3
 
 
-def test_roles_and_bad_commands():
-    s = session(scenario=small_scenario(egressStartSec=None))
-    s.run_for(1)
-    cases = [("report_incident", "viewer", dict(type="exit_blocked", targetId="x1"), 403),
-             ("report_incident", "operator", dict(type="egress_start"), 403), ("report_incident", "operator", dict(type="fire"), 422),
-             ("ack", "operator", dict(alertId="zz"), 404), ("staff", "operator", dict(taskId="zz", status="done"), 404),
-             ("clear_incident", "operator", dict(incidentId="zz"), 404), ("corridor", "operator", dict(pointsM=[(1, 1)]), 422),
-             ("run_for", "supervisor", {}, 404)]
-    for name, role, args, http in cases:
-        with pytest.raises(CommandError) as e:
-            s.command(name, "u", role, args)
-        assert e.value.http == http, name
-
-
 def test_full_evacuation_needs_a_supervisor():
     s = session(scenario=small_scenario(egressStartSec=None))
     s.run_for(2)
@@ -248,64 +166,6 @@ def test_inflow_control_slows_entry_and_reopens():
         s.command("decide", "op", "operator", dict(planId=p.id, version=p.version, decision="modify", reason="x"))
 
 
-def test_staff_corridor_and_snapshot():
-    s = blocked()
-    s.run_for(6)
-    tid = next(t for t in s.staff if t.startswith("turn:"))
-    s.command("staff", "op", "operator", dict(taskId=tid, status="assigned", steward="Demo 1"))
-    assert s.staff[tid].steward == "Demo 1"
-    s.command("corridor", "op", "operator", dict(pointsM=[(15, 1), (15, 19)]))
-    assert s.sim.reserved.any()
-    s.run_for(3)
-    s.command("corridor", "op", "operator", dict(pointsM=[]))
-    assert not s.sim.reserved.any()
-    snap = s.snapshot()
-    assert snap["staff"] and snap["plans"] and snap["analytics"]["metrics"]["remaining"] > 0
-
-
-# ---------- sandbox and comparison ----------
-def test_sandbox_leaves_the_live_run_unchanged():
-    s = blocked()
-    ref = pickle.loads(fork(s))
-    blob = fork(s)
-    p = s.plan("proposed")
-    acts = [dict(type="none"), dict(type="approve_plan", planId=p.id), dict(type="phased_plan"), dict(type="open_exit", exitId="x1")]
-    out = [run_fork(blob, a, 30) for a in acts]
-    assert fork(s) == blob
-    s.run_for(10)
-    ref.run_for(10)
-    assert np.array_equal(s.sim.x, ref.sim.x)
-    assert all(r["simulated"] and len(r["series"]) == 7 for r in out)
-    assert run_fork(blob, acts[0], 30) == out[0]
-    assert run_fork(blob, dict(type="block_exit", exitId="x2"), 10)["remainingClearanceSec"] is None
-    run_fork(blob, dict(type="limit_inflow", factor=0), 1)
-    run_fork(blob, dict(type="start_evacuation"), 1)
-    for bad in (dict(type="rm -rf"), dict(type="block_exit", exitId="q"), dict(type="approve_plan", planId="q")):
-        with pytest.raises(CommandError):
-            run_fork(blob, bad, 5)
-
-
-def test_paired_runs_start_identical_and_report_both_ways():
-    v, t = small_venue(), default_thresholds()
-    sc = small_scenario(crowdSize=300, distribution=[dict(zoneId="w", share=.9), dict(zoneId="e", share=.1)])
-    a, b = session(v, sc, "baseline"), session(v, sc, "optimized")
-    assert np.array_equal(a.sim.x, b.sim.x) and np.array_equal(a.sim.reaction, b.sim.reaction)
-    pairs = [dict(seed=k, **{s: run_one(v, sc, t, k, s).model_dump() for s in ("baseline", "optimized")}) for k in (1, 2)]
-    r = summarize(pairs)
-    w = r["metrics"]["evacuationTimeSec"]["wins"]
-    assert sum(w.values()) == 2 and r["verdict"]
-
-
-def test_summary_does_not_hide_a_losing_plan():
-    base = dict(evacuationTimeSec=100, t95Sec=90, peakLocalDensity=4, personSecRed=10, personSecCritical=0,
-                reducedMobilityClearanceSec=95, notEvacuated=0, replanDelaySec=None)
-    worse = {**base, "evacuationTimeSec": None, "t95Sec": 80, "personSecRed": 50, "notEvacuated": 3}
-    r = summarize([dict(seed=1, baseline=base, optimized=worse)])
-    assert r["metrics"]["evacuationTimeSec"]["wins"]["baseline"] == 1
-    text = " ".join(r["verdict"])
-    assert "never finished" in text and "The baseline did better" in text and "Faster is not always safer" in text
-
-
 def test_hazard_between_crowd_and_exit_relaxes_with_a_violation():
     v = small_venue(zones=[dict(id="w", name="West", polygonM=box(0, 0, 30, 20))],
                     exits=[dict(id="x1", name="Exit 1", segmentM=((0, 8), (0, 11)), widthM=3)])
@@ -339,12 +199,6 @@ def dict_assignment(z, e):
     return Assignment(zoneId=z, exitId=e, share=1)
 
 
-def test_clearance_estimate_waits_for_slow_walkers():
-    few = evaluate(context(counts={"w": 4, "e": 0}, compliance=1.0), {"w": {"x2": 1.0}})
-    walk = 23 / 1.34  # seconds at average speed from the middle of the west zone to the east exit
-    assert few.eta > walk * 1.3
-
-
 def test_people_who_nearly_arrive_while_guidance_is_on_its_way_keep_going():
     hall = small_venue(
         widthM=100, zones=[dict(id="w", name="West", polygonM=box(0, 0, 50, 20)), dict(id="e", name="East", polygonM=box(50, 0, 100, 20))],
@@ -362,11 +216,3 @@ def test_people_who_nearly_arrive_while_guidance_is_on_its_way_keep_going():
     s.run_for(3)
     still = late & sim.inside
     assert still.any() and (sim.target[still] == before[still]).all()
-
-
-def test_moving_people_off_the_active_plan_costs_time():
-    counts, keep, swap = {"w": 100, "e": 0}, {"w": {"x1": 1.0}}, {"w": {"x2": 1.0}}
-    free = evaluate(context(counts=counts, compliance=1.0), swap).eta
-    assert evaluate(context(counts=counts, compliance=1.0, previous=keep), swap).eta >= free + 30
-    assert evaluate(context(counts=counts, compliance=1.0, previous=keep), keep) == \
-        evaluate(context(counts=counts, compliance=1.0), keep)

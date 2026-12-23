@@ -5,12 +5,10 @@ from hypothesis import given
 from hypothesis import strategies as st
 from pydantic import ValidationError
 
-from engine.plan.audit import safety_audit
 from engine.models import Exit, Venue
-from engine.plan.planner import make_fallback
 from engine.venue.graph import build_graph
 from engine.venue.grid import build_grid, calibrate
-from engine.venue.validate import refresh_derived, validate
+from engine.venue.validate import validate
 
 
 def codes(v, s=None):
@@ -100,29 +98,3 @@ def test_graph_edges_carry_real_dimensions(ground):
     e = graph["z_b"]["exit_a"]
     assert e["widthM"] == 6 and e["capacityPerMin"] == 360 and e["stepFree"] and not e["steps"]
     assert 10 < e["lengthM"] < 40
-
-
-def test_safety_audit_ranks_exits(ground):
-    a = safety_audit(ground, 5000)
-    assert a["idealClearanceSec"] == pytest.approx(5000 / 1080 * 60)
-    assert a["exitRemoval"][0]["exitId"] == "exit_a"
-    assert a["guidedClearanceSec"] >= a["idealClearanceSec"]
-    extra = [r["extraSec"] for r in a["exitRemoval"]]
-    assert extra == sorted(extra, reverse=True)
-    assert a["result"] == "warning"
-    assert safety_audit(ground, 5000, target=200)["result"] == "fail"
-
-
-def test_safety_audit_reports_impossible_exit_loss():
-    v = small_venue(exits=small_venue().model_dump()["exits"][:1])
-    a = safety_audit(v)
-    assert a["exitRemoval"][0]["clearanceSec"] is None and a["result"] == "fail"
-    v = small_venue(exits=[{**e, "stepFree": False, "flowRatePerMPerMin": 48} for e in small_venue().model_dump()["exits"]])
-    assert any(f["title"] == "No step-free route" for f in safety_audit(v)["findings"])
-
-
-def test_fallback_needs_an_exit(hall):
-    plan = make_fallback(refresh_derived(hall), "me", "now")
-    assert sum(a.share for a in plan.assignments if a.zoneId == "main") == pytest.approx(1)
-    with pytest.raises(ValueError):
-        make_fallback(small_venue(exits=[]), "me", "now")
